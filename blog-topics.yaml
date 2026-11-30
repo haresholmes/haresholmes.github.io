@@ -1,0 +1,30 @@
+- keyword: how to start penetration testing career in UAE
+  angle: 'A practical roadmap from Ziad''s own experience as a Dubai pentester: certifications that matter (OSCP, CREST), where UAE employers hire, realistic salaries, and how to build a portfolio without breaking local laws.'
+- keyword: how to set up a home lab for penetration testing
+  angle: Step-by-step build using Proxmox or VirtualBox, with Kali, vulnerable targets (DVWA, Metasploitable, Vulnhub), and an isolated network, including budget hardware options.
+- keyword: OWASP Top 10 explained with examples
+  angle: Developer-focused walkthrough of each risk with a vulnerable code snippet and the fix, drawn from real pentest findings.
+- keyword: how to secure a self-hosted server
+  angle: 'Hardening checklist for a fresh VPS or home server: SSH keys, firewall, fail2ban, automatic updates, reverse proxy, and backups, with copy-paste commands.'
+- keyword: self hosting vs cloud pros and cons
+  angle: Honest cost, security, and maintenance comparison from someone who runs both, with guidance on what a small startup should self-host and what to leave to the cloud.
+- keyword: how to build an AI agent with Python
+  angle: Hands-on tutorial building a simple tool-using agent, covering the loop, tool calling, memory, and guardrails, with a practical automation use case.
+- keyword: AI agent security risks prompt injection
+  angle: 'A pentester''s view of attacking and defending LLM agents: prompt injection, tool abuse, data exfiltration, and concrete mitigations for builders.'
+- keyword: n8n self hosted automation tutorial
+  angle: Deploy n8n with Docker behind a reverse proxy, secure it, and build three business automations that save real hours for a small company.
+- keyword: how to start a tech company in Dubai
+  angle: 'Founder''s guide to Computator Technology style setup: mainland vs free zone, licensing costs, bank accounts, visas, and mistakes to avoid as a software company.'
+- keyword: Dubai freelance visa for software developers
+  angle: Explain the options for freelancers and solo founders in Dubai (freelance permits, free zone packages), costs, timelines, and when to upgrade to a company license.
+- keyword: how to write a penetration testing report
+  angle: Template and examples for findings, severity ratings, evidence, and remediation advice that clients and developers actually understand and act on.
+- keyword: docker security best practices
+  angle: 'Practical guide to hardening containers: non-root users, minimal images, secrets handling, image scanning with Trivy, and common misconfigurations found in real engagements.'
+- keyword: how to secure API endpoints
+  angle: Secure engineering guide covering authentication, authorization flaws (BOLA/IDOR), rate limiting, input validation, and testing your own API with Burp Suite.
+- keyword: CI/CD pipeline security checklist
+  angle: DevSecOps walkthrough adding SAST, dependency scanning, and secret detection to GitHub Actions, plus how attackers abuse pipelines and how to prevent it.
+- keyword: small business cybersecurity checklist UAE
+  angle: Non-technical, actionable checklist for Dubai SMEs covering MFA, backups, phishing training, patching, and compliance basics, positioned as an entry point to Computator's security services.
