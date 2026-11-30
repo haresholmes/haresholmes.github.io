@@ -5,6 +5,7 @@
   const list = document.getElementById('blog-list');
   const article = document.getElementById('blog-post');
   if (!list && !article) return;
+  if (list && list.dataset.static && !article) return;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -32,7 +33,7 @@
   fetch('blog-posts.json')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(posts => {
-      if (list) {
+      if (list && !list.dataset.static) {
         if (!posts.length) return fail(list, 'No posts yet.');
         const order = posts.map((p, i) => [p, i]).sort((a, b) => new Date(b[0].date) - new Date(a[0].date));
         list.replaceChildren(...order.map(([post, i], n) => {
@@ -55,6 +56,7 @@
         const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
         const post = posts[id];
         if (!post) return fail(article, 'Post not found. Head back to the blog for the full list.');
+        if (post.slug) { location.replace('/blog/' + post.slug + '/'); return; }
         document.title = post.title + ' · Ziad Hares';
         article.dir = post.lang === 'ar' ? 'rtl' : 'ltr';
         if (post.lang === 'ar') article.lang = 'ar';
