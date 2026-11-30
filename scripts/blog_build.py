@@ -39,12 +39,13 @@ def person(profile):
             "image": f"{SITE}/logo.png", "jobTitle": "Founder, Computator Technology",
             "description": plain(profile["headline"]),
             "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology",
-                          "url": "https://computator.ae/"}],
+                          "url": "https://computator.ae/",
+                          "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}],
             "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong in Dubai"},
             "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"},
             "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure",
                            "Managed IT", "Email security", "AI automation", "E-commerce engineering"],
-            "knowsLanguage": ["ar", "en"],
+            "knowsLanguage": ["ar", "en"], "telephone": "+971588997129",
             "sameAs": [f"https://{profile['linkedin']}", f"https://{profile['github']}", "https://computator.ae/"]}
 
 
