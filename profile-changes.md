@@ -264,3 +264,23 @@ Agents unavailable or undecided; no changes applied. Two new Computator product 
 </details>
 
 _tokens: in 19562, out 2390_
+
+## 2026-11-30
+
+Agents unavailable or undecided; no changes applied. Added two new Computator product engagements (KMOTUS warehouse SaaS and the KALQLQ AI planning app), an AI auctioneer detail for BHF Auctions and a LinkGuard email-security project. Skipped the following:
+- Begad work: the role already exceeds the bullet cap, and search kits, staff agent links and seller fines are incremental.
+- vidvie.ae: only SEO tweaks.
+- Portfolio site changes.
+- The client-hunter autopilot: Freelancer auto-bidding is not CV material.
+- Haiba: a single commit in another owner's repo, so ownership is unclear.
+
+
+<details><summary>Negotiation transcript</summary>
+
+**Hermes, opening**
+
+(no reply)
+
+</details>
+
+_tokens: in 19616, out 3966_
