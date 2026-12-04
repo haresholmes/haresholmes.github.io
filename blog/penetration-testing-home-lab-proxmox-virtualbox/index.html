@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A step-by-step guide to building an isolated pentest home lab with Proxmox or VirtualBox, Kali, DVWA, Metasploitable and VulnHub, plus budget hardware tips.">
+    <title>How to Build a Penetration Testing Home Lab on Proxmox · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="How to Build a Penetration Testing Home Lab on Proxmox · Ziad Hares">
+    <meta property="og:description" content="A step-by-step guide to building an isolated pentest home lab with Proxmox or VirtualBox, Kali, DVWA, Metasploitable and VulnHub, plus budget hardware tips.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "How to Build a Penetration Testing Home Lab on Proxmox", "description": "A step-by-step guide to building an isolated pentest home lab with Proxmox or VirtualBox, Kali, DVWA, Metasploitable and VulnHub, plus budget hardware tips.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/", "inLanguage": "en", "keywords": ["penetration-testing", "home-lab", "proxmox", "kali-linux", "virtualbox", "cybersecurity"], "wordCount": 1082, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong in Dubai"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "How to Build a Penetration Testing Home Lab on Proxmox", "item": "https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much RAM do I need for a pentest home lab?", "acceptedAnswer": {"@type": "Answer", "text": "16 GB is enough for Kali plus two or three targets. 32 GB is more comfortable once you add Windows or Active Directory machines. RAM is usually the first bottleneck, ahead of CPU."}}, {"@type": "Question", "name": "Should I use Proxmox or VirtualBox for a pentest lab?", "acceptedAnswer": {"@type": "Answer", "text": "Use VirtualBox if you are on a laptop and want to start quickly. Use Proxmox if you have a dedicated machine and want better snapshots, templates, VLANs and remote management. The testing workflow is the same on both."}}, {"@type": "Question", "name": "How do I keep vulnerable VMs from reaching my home network?", "acceptedAnswer": {"@type": "Answer", "text": "Put targets on a VirtualBox internal network or a Proxmox bridge with no physical port, give them no gateway, and never use bridged mode. Then test it: a ping from Kali's lab NIC to your home router should fail."}}, {"@type": "Question", "name": "Is it legal to practice on VulnHub, DVWA and Metasploitable?", "acceptedAnswer": {"@type": "Answer", "text": "These are designed to be attacked, and running them on your own isolated machines is the standard way to practice. The legal risk comes from scanning or attacking systems you do not own or lack written permission to test."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">How to Build a Penetration Testing Home Lab on Proxmox</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>4 Dec 2026</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#penetration-testing</span><span class="project-tag">#home-lab</span><span class="project-tag">#proxmox</span><span class="project-tag">#kali-linux</span><span class="project-tag">#virtualbox</span><span class="project-tag">#cybersecurity</span></div></header><div class="prose"><p class="post-summary"><strong>Build a pentest home lab from one machine with 16 GB+ of RAM, a hypervisor (VirtualBox to start, Proxmox for a dedicated box), a Kali VM, and deliberately vulnerable targets such as DVWA, Metasploitable and VulnHub images, all on an internal-only network so nothing vulnerable ever touches your home LAN.</strong></p><p>A good pentest home lab is one machine, one hypervisor, one Kali VM and a handful of intentionally vulnerable targets on a network with no route to your home LAN or the internet. Start with VirtualBox if you only have a laptop, and move to Proxmox when you have a dedicated box. Isolation matters most, so get it right before you install anything vulnerable.</p>
+<h2>What the lab is for</h2>
+<p>I treat a lab as a place to repeat a methodology until it is automatic: discover hosts, enumerate services, get a foothold, escalate, write it up. Collecting tools is not the goal. Keep the setup small enough that you actually use it.</p>
+<h2>Hardware: what you need and what to buy</h2>
+<p>RAM is the real constraint, not CPU. Kali, a couple of targets and a browser fit in 16 GB; 32 GB is comfortable once you build Active Directory practice labs. Use an SSD, since HDD-backed VMs are painful.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Good for</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Existing laptop (16 GB+) with VirtualBox</td>
+<td>Starting today, zero spend</td>
+<td>Lab competes with your daily work</td>
+</tr>
+<tr>
+<td>Used mini PC (ThinkCentre Tiny, OptiPlex Micro, NUC class) with Proxmox</td>
+<td>Best-value dedicated lab</td>
+<td>Confirm VT-x/AMD-V and room for 32 GB RAM</td>
+</tr>
+<tr>
+<td>Used small-form-factor desktop</td>
+<td>Cheap RAM and disk upgrades</td>
+<td>Louder, higher power draw</td>
+</tr>
+<tr>
+<td>Raspberry Pi</td>
+<td>Wi-Fi and hardware tooling</td>
+<td>Not for x86 targets; not a main lab</td>
+</tr>
+</tbody>
+</table>
+<p>Used corporate mini PCs are what I would look at first: quiet, low power, easy to upgrade. Before buying, confirm hardware virtualization is exposed in the BIOS.</p>
+<h2>VirtualBox or Proxmox?</h2>
+<ul>
+<li><strong>VirtualBox</strong>: install on your current OS, import OVAs, done. Internal networks are simple and isolated by default.</li>
+<li><strong>Proxmox VE</strong>: a bare-metal hypervisor managed from a browser, with proper snapshots, templates, VLAN-aware bridges and a firewall. Best once the lab lives on its own machine.</li>
+</ul>
+<p>The methodology is identical on both. Don't spend a week choosing.</p>
+<h2>Design the network first</h2>
+<p>Draw it before you build it:</p>
+<ul>
+<li><strong>Lab network</strong> (<code>10.10.10.0/24</code>): Kali and all targets. No gateway, no DHCP from your home router.</li>
+<li><strong>Update path</strong>: a second NIC on Kali only, via NAT, for <code>apt</code> and downloads. Disable it during exercises.</li>
+<li>Targets get <strong>only</strong> the lab NIC. If one needs packages (Docker for DVWA, for example), attach a NAT NIC temporarily, install, then remove it.</li>
+</ul>
+<h3>VirtualBox</h3>
+<pre><code class="language-bash"># Kali: NIC1 = isolated lab, NIC2 = NAT for updates
+VBoxManage modifyvm &quot;kali&quot; --nic1 intnet --intnet1 &quot;pentest-lab&quot;
+VBoxManage modifyvm &quot;kali&quot; --nic2 nat
+
+# Target: lab network only
+VBoxManage modifyvm &quot;metasploitable2&quot; --nic1 intnet --intnet1 &quot;pentest-lab&quot;
+</code></pre>
+<p>Avoid "Bridged Adapter" for anything vulnerable. It puts the VM on your real network.</p>
+<h3>Proxmox</h3>
+<p>Create a bridge with no physical port, so traffic cannot leave the host. In <code>/etc/network/interfaces</code>:</p>
+<pre><code>auto vmbr1
+iface vmbr1 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+</code></pre>
+<p>Apply it with <code>ifreload -a</code>. Attach targets to <code>vmbr1</code> only. Give Kali two NICs: <code>vmbr0</code> (your normal bridge, for updates) and <code>vmbr1</code> (the lab). With no DHCP on <code>vmbr1</code>, use static addresses or run a small <code>dnsmasq</code> on Kali.</p>
+<h2>Build the attacker VM</h2>
+<ol>
+<li>Download the Kali installer or prebuilt VM image from kali.org and verify the SHA256 checksum.</li>
+<li>Allocate 2 vCPUs, 4 GB RAM and about 50 GB of disk.</li>
+<li>Update everything and add wordlists and tools:</li>
+</ol>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo apt install -y seclists gobuster feroxbuster
+</code></pre>
+<ol start="4">
+<li>Set the lab NIC statically, e.g. <code>10.10.10.5/24</code>.</li>
+<li><strong>Snapshot it</strong> as <code>clean-baseline</code>. In Proxmox: <code>qm snapshot 100 clean-baseline</code>.</li>
+</ol>
+<h2>Add vulnerable targets</h2>
+<p><strong>Metasploitable 2</strong>: a classic for network service exploitation (old FTP, SMB, Samba, distcc, a vulnerable Tomcat). Default credentials are <code>msfadmin</code>/<code>msfadmin</code>. Lab network only, never bridged. Metasploitable 3 is more realistic but needs a Packer/Vagrant build and more resources, so leave it for later.</p>
+<p><strong>DVWA</strong>: the easiest way to practice web vulnerabilities (SQLi, XSS, command injection, file upload) at adjustable difficulty. Run it in Docker inside a small Debian or Ubuntu VM on the lab network (pull the image while the VM still has a NAT NIC, then remove it):</p>
+<pre><code class="language-bash">docker run -d --name dvwa -p 80:80 vulnerables/web-dvwa
+</code></pre>
+<p>Open the setup page, create the database, log in with <code>admin</code>/<code>password</code>, and start on "low" security. Raise the level once you can exploit each class without hints.</p>
+<p><strong>VulnHub machines</strong>: boot-to-root VMs that force you through the whole chain. Download the image, check the hash on its page, then import:</p>
+<ul>
+<li>VirtualBox: File → Import Appliance, then switch the NIC to the internal network <em>before first boot</em>.</li>
+<li>Proxmox: create an empty VM, run <code>qm importdisk 105 machine.vmdk local-lvm</code> and attach the disk as SATA. Many older images only boot with a SATA disk and an e1000 NIC.</li>
+</ul>
+<p>Mirrors can be patchy, so keep copies of the images you rely on.</p>
+<h2>Verify the isolation</h2>
+<p>From Kali, confirm you can see the targets and, equally important, nothing else:</p>
+<pre><code class="language-bash">mkdir -p scans
+nmap -sn 10.10.10.0/24
+nmap -sC -sV -p- -oA scans/meta2 10.10.10.20
+ping -c1 192.168.1.1   # your home router: must FAIL with the update NIC down
+</code></pre>
+<p>If that ping works while the update NIC is down, your isolation is broken. Fix it before going further.</p>
+<h2>Lab checklist</h2>
+<ol>
+<li>Hardware virtualization enabled in BIOS/UEFI.</li>
+<li>Hypervisor installed (VirtualBox or Proxmox).</li>
+<li>Isolated network created (<code>intnet</code>, or a <code>vmbr1</code> with no ports).</li>
+<li>Kali has two NICs; the update NIC is disabled during exercises.</li>
+<li>Targets have the lab NIC only.</li>
+<li>Baseline snapshot of every VM before you touch it.</li>
+<li>A notes folder per target: commands, findings, a short write-up.</li>
+<li>Isolation test passed (the ping above fails).</li>
+</ol>
+<h2>Mistakes I'd steer you away from</h2>
+<ul>
+<li><strong>Bridging a vulnerable VM onto your home network</strong> to make it "easier". You expose an exploitable host to every device at home.</li>
+<li><strong>No snapshots.</strong> You will break targets. Roll back and move on.</li>
+<li><strong>Too many VMs.</strong> Two or three at once is plenty; swapping RAM makes scans time out.</li>
+<li><strong>Relying on Metasploit for everything.</strong> Try manual exploitation and read the exploit code at least once.</li>
+<li><strong>Skipping the write-up.</strong> For every box, write a short finding with impact and remediation.</li>
+<li><strong>Pointing tools at systems you don't own.</strong> Authorization is the line between practice and an incident.</li>
+</ul>
+<h2>Where to go next</h2>
+<p>Add a Windows Server domain controller with a couple of joined clients for Active Directory attacks, put a pfSense or OPNsense VM between segments to practice pivoting, and harden your own targets after you exploit them. Testing real business systems is a scoped, authorized engagement, and that is what a <a href="https://computator.ae/services/cybersecurity-audit-dubai/">cybersecurity audit</a> at Computator covers.</p><h2>FAQ</h2><h3>How much RAM do I need for a pentest home lab?</h3><p>16 GB is enough for Kali plus two or three targets. 32 GB is more comfortable once you add Windows or Active Directory machines. RAM is usually the first bottleneck, ahead of CPU.</p><h3>Should I use Proxmox or VirtualBox for a pentest lab?</h3><p>Use VirtualBox if you are on a laptop and want to start quickly. Use Proxmox if you have a dedicated machine and want better snapshots, templates, VLANs and remote management. The testing workflow is the same on both.</p><h3>How do I keep vulnerable VMs from reaching my home network?</h3><p>Put targets on a VirtualBox internal network or a Proxmox bridge with no physical port, give them no gateway, and never use bridged mode. Then test it: a ping from Kali&#x27;s lab NIC to your home router should fail.</p><h3>Is it legal to practice on VulnHub, DVWA and Metasploitable?</h3><p>These are designed to be attacked, and running them on your own isolated machines is the standard way to practice. The legal risk comes from scanning or attacking systems you do not own or lack written permission to test.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/start-penetration-testing-career-uae/">Starting a Penetration Testing Career in the UAE: A Roadmap</a></li><li><a href="/blog/csci251-final-exam-complete-c-advanced-programming-mastery-guide/">CSCI251 Final Exam: Complete C++ Advanced Programming Mastery Guide</a></li><li><a href="/blog/csci203-final-exam-complete-algorithms-data-structures-mastery-guide/">CSCI203 Final Exam: Complete Algorithms &amp; Data Structures Mastery Guide</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>
