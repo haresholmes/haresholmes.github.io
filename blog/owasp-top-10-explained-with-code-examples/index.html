@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A developer&#x27;s walkthrough of the OWASP Top 10 (2021): the vulnerable code pattern for each risk, the fix, and what I check first when I review an app.">
+    <title>OWASP Top 10 Explained: Vulnerable Code and the Fix for Each · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="OWASP Top 10 Explained: Vulnerable Code and the Fix for Each · Ziad Hares">
+    <meta property="og:description" content="A developer&#x27;s walkthrough of the OWASP Top 10 (2021): the vulnerable code pattern for each risk, the fix, and what I check first when I review an app.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "OWASP Top 10 Explained: Vulnerable Code and the Fix for Each", "description": "A developer's walkthrough of the OWASP Top 10 (2021): the vulnerable code pattern for each risk, the fix, and what I check first when I review an app.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/", "inLanguage": "en", "keywords": ["owasp", "web security", "penetration testing", "secure coding", "appsec"], "wordCount": 1041, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong in Dubai"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "OWASP Top 10 Explained: Vulnerable Code and the Fix for Each", "item": "https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the OWASP Top 10?", "acceptedAnswer": {"@type": "Answer", "text": "It is a regularly updated awareness document from the Open Worldwide Application Security Project that ranks the most critical categories of web application security risk. It is a starting point for secure development and testing, not a complete standard."}}, {"@type": "Question", "name": "Which OWASP Top 10 risk should developers fix first?", "acceptedAnswer": {"@type": "Answer", "text": "Broken Access Control (A01). It is ranked first in the 2021 list and automated scanners rarely catch it, so add server-side ownership and role checks to every endpoint that accepts an object ID."}}, {"@type": "Question", "name": "Does fixing the OWASP Top 10 make an application secure?", "acceptedAnswer": {"@type": "Answer", "text": "No. It covers the most common risk categories, but business-logic flaws, infrastructure issues, and app-specific design problems need threat modelling and manual testing on top."}}, {"@type": "Question", "name": "How do I check my dependencies for known vulnerabilities?", "acceptedAnswer": {"@type": "Answer", "text": "Run npm audit or pip-audit locally and in CI, commit lockfiles, and fail builds on high-severity issues that have a fix available. Remove unused packages to reduce exposure."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">OWASP Top 10 Explained: Vulnerable Code and the Fix for Each</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>7 Dec 2026</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#owasp</span><span class="project-tag">#web security</span><span class="project-tag">#penetration testing</span><span class="project-tag">#secure coding</span><span class="project-tag">#appsec</span></div></header><div class="prose"><p class="post-summary"><strong>The OWASP Top 10 is a list of bug classes, not a checklist of ten bugs. Most real findings reduce to a few habits: check ownership on every object, parameterize every query, validate every outbound request, keep dependencies and config boring, and log security events. Each risk below has a vulnerable snippet and its fix.</strong></p><p>The OWASP Top 10 is a list of bug classes, not ten bugs you can tick off. Most of what turns up when a web app is tested comes down to a few habits: authorize every object access, never build queries from strings, treat every outbound request as hostile, and keep configuration and dependencies boring. Below is each category from the 2021 list with the vulnerable pattern I look for first and the fix. The snippets are generic patterns, not taken from any specific system.</p>
+<p>OWASP reshuffles and renames categories between editions. The bug classes underneath don't go away, so learn the patterns rather than the numbering.</p>
+<h2>A01: Broken Access Control</h2>
+<p>This is the first thing I test, because it ranks at the top of the 2021 list and automated scanners barely see it. The classic form is an insecure direct object reference (IDOR): the route checks that you're logged in, but not that the record is yours.</p>
+<pre><code class="language-js">// Vulnerable: any logged-in user can read any invoice by changing the ID
+app.get('/invoices/:id', auth, async (req, res) =&gt; {
+  res.json(await Invoice.findById(req.params.id));
+});
+
+// Fixed: ownership is part of the query
+app.get('/invoices/:id', auth, async (req, res) =&gt; {
+  const inv = await Invoice.findOne({ _id: req.params.id, ownerId: req.user.id });
+  if (!inv) return res.sendStatus(404);
+  res.json(inv);
+});
+</code></pre>
+<p>Return 404, not 403, so you don't confirm the record exists. Enforce this in one shared data-access layer, not in every handler.</p>
+<h2>A02: Cryptographic Failures</h2>
+<p>Typical findings are fast hashes for passwords, secrets in the repo, and sensitive data over plain HTTP.</p>
+<pre><code class="language-python"># Vulnerable
+hashlib.md5(password.encode()).hexdigest()
+
+# Fixed: a memory-hard, salted password hash
+from argon2 import PasswordHasher
+ph = PasswordHasher()
+hash = ph.hash(password)
+ph.verify(hash, password)
+</code></pre>
+<p>Also force HTTPS with HSTS, and don't invent your own encryption scheme. Use your platform's vetted library.</p>
+<h2>A03: Injection</h2>
+<p>SQL injection is still alive because string formatting is convenient.</p>
+<pre><code class="language-python"># Vulnerable
+cur.execute(f&quot;SELECT * FROM users WHERE email = '{email}'&quot;)
+
+# Fixed: parameterized
+cur.execute(&quot;SELECT * FROM users WHERE email = %s&quot;, (email,))
+</code></pre>
+<p>The same rule applies to OS commands, LDAP, and NoSQL operators. Never concatenate input into an interpreter. For shell calls, pass an argument array and avoid <code>shell=True</code>. For output, encode for the context (HTML, attribute, JS) so XSS is covered too.</p>
+<h2>A04: Insecure Design</h2>
+<p>This one is not a coding slip, so no patch fixes it. It's a missing control in the design: a password reset with no rate limit, a coupon you can apply repeatedly, a checkout where the price comes from the client.</p>
+<p>The fix is a habit: before building a feature, ask "how would someone abuse this?" and write the answer down. Server-side price calculation, per-account and per-IP rate limits, and one-time tokens with short expiry cover a surprising amount of ground.</p>
+<h2>A05: Security Misconfiguration</h2>
+<p>Debug mode in production, default credentials, directory listing, verbose stack traces, open cloud storage, and missing headers. A baseline for nginx:</p>
+<pre><code class="language-nginx">server_tokens off;
+autoindex off;
+add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
+add_header X-Content-Type-Options &quot;nosniff&quot; always;
+add_header Content-Security-Policy &quot;default-src 'self'&quot; always;
+</code></pre>
+<p>The CSP above is a starting point and will break sites with third-party scripts. Roll it out in <code>Content-Security-Policy-Report-Only</code> mode first. Keep config in version control so drift is visible.</p>
+<h2>A06: Vulnerable and Outdated Components</h2>
+<p>Your code may be fine while a transitive dependency isn't. Make scanning automatic instead of occasional:</p>
+<pre><code class="language-bash">npm audit --omit=dev
+pip-audit -r requirements.txt
+</code></pre>
+<p>Commit lockfiles, run the audit in CI, and fail the build on high-severity issues with a known fix. Remove dependencies you no longer use. Every package is attack surface.</p>
+<h2>A07: Identification and Authentication Failures</h2>
+<p>Watch for no lockout or throttling, weak password rules, session IDs that survive logout, and cookies without flags.</p>
+<pre><code class="language-js">res.cookie('sid', token, {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  maxAge: 1000 * 60 * 60
+});
+</code></pre>
+<p>Rotate the session ID on login, invalidate it server-side on logout, offer MFA, and throttle login attempts. Prefer length over complexity rules, and check new passwords against a breached-password list.</p>
+<h2>A08: Software and Data Integrity Failures</h2>
+<p>Two patterns matter here: unsafe deserialization and unverified code or artifacts.</p>
+<pre><code class="language-python"># Vulnerable: pickle on untrusted data can execute code
+obj = pickle.loads(request.data)
+
+# Fixed: a data-only format, validated against a schema
+obj = json.loads(request.data)
+</code></pre>
+<p>On the supply-chain side, use <code>pip install --require-hashes</code>, lockfiles, and Subresource Integrity (<code>integrity="sha384-..."</code>) on third-party scripts. Protect the CI pipeline as seriously as production, since whoever controls it controls what ships.</p>
+<h2>A09: Security Logging and Monitoring Failures</h2>
+<p>If nobody can tell that someone is enumerating IDs or brute-forcing logins, you will learn about the breach from someone else. Log these as a minimum:</p>
+<ol>
+<li>Failed and successful logins, password resets, and MFA changes.</li>
+<li>Access-control denials (403/404 on object access).</li>
+<li>Input-validation failures and rate-limit hits.</li>
+<li>Admin actions and privilege changes.</li>
+</ol>
+<p>Include timestamp, user ID, source IP, and request ID. Never log passwords, tokens, or full card numbers. Ship logs off the host and alert on spikes. Logs nobody reads don't count.</p>
+<h2>A10: Server-Side Request Forgery (SSRF)</h2>
+<p>Any feature that fetches a URL for the user (webhooks, image import, link previews) can be pointed at internal services or the cloud metadata endpoint at <code>169.254.169.254</code>.</p>
+<pre><code class="language-python"># Vulnerable
+r = requests.get(request.args['url'])
+
+# Safer: allowlist scheme and host, then block private ranges after DNS resolution
+import ipaddress, socket
+from urllib.parse import urlparse
+
+ALLOWED = {'images.example.com'}
+
+def safe_fetch(url):
+    u = urlparse(url)
+    if u.scheme != 'https' or u.hostname not in ALLOWED:
+        raise ValueError('blocked')
+    ip = ipaddress.ip_address(socket.gethostbyname(u.hostname))
+    if ip.is_private or ip.is_loopback or ip.is_link_local:
+        raise ValueError('blocked')
+    return requests.get(url, timeout=5, allow_redirects=False)
+</code></pre>
+<p>Disable redirects or re-validate each hop, and on AWS require IMDSv2. This sketch resolves the name twice (once to check, once inside <code>requests</code>) and <code>gethostbyname</code> only returns IPv4, so there is a DNS-rebinding gap. Network-level egress rules are the real backstop.</p>
+<h2>Where to start</h2>
+<p>If you can only do three things this week, do these:</p>
+<ol>
+<li>Add an ownership check to every endpoint that takes an object ID (A01).</li>
+<li>Grep for string-built queries and replace them with parameters (A03).</li>
+<li>Turn on dependency auditing in CI (A06).</li>
+</ol>
+<p>Those three close some of the most common and most exploitable gaps. Scanners and checklists help, but access control and design flaws need a person who understands what the app is supposed to do. If you want an outside review of your own application, <a href="https://computator.ae/services/cybersecurity-audit-dubai/">Computator</a> offers a cybersecurity audit service.</p><h2>FAQ</h2><h3>What is the OWASP Top 10?</h3><p>It is a regularly updated awareness document from the Open Worldwide Application Security Project that ranks the most critical categories of web application security risk. It is a starting point for secure development and testing, not a complete standard.</p><h3>Which OWASP Top 10 risk should developers fix first?</h3><p>Broken Access Control (A01). It is ranked first in the 2021 list and automated scanners rarely catch it, so add server-side ownership and role checks to every endpoint that accepts an object ID.</p><h3>Does fixing the OWASP Top 10 make an application secure?</h3><p>No. It covers the most common risk categories, but business-logic flaws, infrastructure issues, and app-specific design problems need threat modelling and manual testing on top.</p><h3>How do I check my dependencies for known vulnerabilities?</h3><p>Run npm audit or pip-audit locally and in CI, commit lockfiles, and fail builds on high-severity issues that have a fix available. Remove unused packages to reduce exposure.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/penetration-testing-home-lab-proxmox-virtualbox/">How to Build a Penetration Testing Home Lab on Proxmox</a></li><li><a href="/blog/start-penetration-testing-career-uae/">Starting a Penetration Testing Career in the UAE: A Roadmap</a></li><li><a href="/blog/csci251-final-exam-complete-c-advanced-programming-mastery-guide/">CSCI251 Final Exam: Complete C++ Advanced Programming Mastery Guide</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>

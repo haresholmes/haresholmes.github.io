@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://haresholmes.eu.org/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://haresholmes.eu.org/blog.html</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://haresholmes.eu.org/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://haresholmes.eu.org/blog.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://haresholmes.eu.org/blog/start-penetration-testing-career-uae/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://haresholmes.eu.org/blog/csci251-final-exam-complete-c-advanced-programming-mastery-guide/</loc><lastmod>2025-07-02</lastmod></url>
