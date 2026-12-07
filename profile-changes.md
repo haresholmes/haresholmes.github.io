@@ -284,3 +284,24 @@ Agents unavailable or undecided; no changes applied. Added two new Computator pr
 </details>
 
 _tokens: in 19616, out 3966_
+
+## 2026-12-07
+
+Agents unavailable or undecided; no changes applied. Four changes are proposed:
+- A new KMOTUS engagement under Computator, with a blank start date for Ziad to fill in.
+- A Computator role bullet for Computator ID (OIDC with passkeys) and Computator Pay (Stripe).
+- An AI auctioneer detail on BHF Auctions.
+- Passkeys added to app security skills.
+
+No Begad bullet is proposed. The role already holds 8 bullets, and this window's work is incremental (iPhone app 1.5, app and checkout fixes, post-quantum tunnel key exchange) and largely covered by existing bullets. The vidvie-uae SEO tweaks, portfolio site redesign and personal vault sync do not qualify.
+
+
+<details><summary>Negotiation transcript</summary>
+
+**Hermes, opening**
+
+(no reply)
+
+</details>
+
+_tokens: in 16743, out 3669_
