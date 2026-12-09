@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A practical hardening checklist for a fresh VPS or home server: SSH keys, ufw, fail2ban, unattended upgrades, a reverse proxy and tested restic backups.">
+    <title>Hardening a Self-Hosted Server: A Practical VPS Checklist · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Hardening a Self-Hosted Server: A Practical VPS Checklist · Ziad Hares">
+    <meta property="og:description" content="A practical hardening checklist for a fresh VPS or home server: SSH keys, ufw, fail2ban, unattended upgrades, a reverse proxy and tested restic backups.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Hardening a Self-Hosted Server: A Practical VPS Checklist", "description": "A practical hardening checklist for a fresh VPS or home server: SSH keys, ufw, fail2ban, unattended upgrades, a reverse proxy and tested restic backups.", "datePublished": "2026-12-09", "dateModified": "2026-12-09", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/", "inLanguage": "en", "keywords": ["server hardening", "ssh", "linux", "vps", "backups", "reverse proxy"], "wordCount": 1101, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong in Dubai"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Hardening a Self-Hosted Server: A Practical VPS Checklist", "item": "https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is changing the SSH port worth it?", "acceptedAnswer": {"@type": "Answer", "text": "It reduces log noise from bots, but it is not a security control. Key-only authentication and disabling root login do the real work."}}, {"@type": "Question", "name": "Do I still need fail2ban if password login is disabled?", "acceptedAnswer": {"@type": "Answer", "text": "It is optional for SSH at that point, since brute force cannot succeed. It still cuts log noise and is useful for protecting web-facing services."}}, {"@type": "Question", "name": "Why does ufw not block my Docker containers?", "acceptedAnswer": {"@type": "Answer", "text": "Docker adds its own iptables rules that are evaluated before ufw's. Bind published ports to 127.0.0.1 and let the reverse proxy handle public traffic."}}, {"@type": "Question", "name": "How often should I test backup restores?", "acceptedAnswer": {"@type": "Answer", "text": "Do a full restore test after setting up backups, then repeat it on a regular schedule and after any major change. Run integrity checks like restic check more often."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">Hardening a Self-Hosted Server: A Practical VPS Checklist</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>9 Dec 2026</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#server hardening</span><span class="project-tag">#ssh</span><span class="project-tag">#linux</span><span class="project-tag">#vps</span><span class="project-tag">#backups</span><span class="project-tag">#reverse proxy</span></div></header><div class="prose"><p class="post-summary"><strong>Secure a self-hosted server in this order: key-only SSH with no root login, a default-deny firewall, fail2ban for log noise, automatic security updates, a reverse proxy as the only public entry point, and encrypted offsite backups you have actually restored. Then verify from outside.</strong></p><p>A server with a public IP gets probed quickly, so the basics have to be in place before you install anything interesting. The order that matters is: key-only SSH, a default-deny firewall, automatic security updates, one reverse proxy as the only public entry point, and backups you have tested restoring. Everything below assumes Debian or Ubuntu.</p>
+<h2>Before you start</h2>
+<p>Keep your original SSH session open while you change SSH or firewall settings, and test each change from a second terminal. Most self-inflicted lockouts come from closing the working session too early. Run <code>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code> first.</p>
+<h2>1. Create a non-root user and use SSH keys</h2>
+<p>Do not operate as root. Create a user, give it sudo, and install your public key.</p>
+<pre><code class="language-bash">adduser deploy
+usermod -aG sudo deploy
+
+# on your own machine
+ssh-keygen -t ed25519 -a 100 -C &quot;laptop-2025&quot;
+ssh-copy-id deploy@YOUR_SERVER_IP
+</code></pre>
+<p>Ed25519 keys are small and fast. Put a passphrase on the private key; without one it is a password stored in a file.</p>
+<h2>2. Lock down sshd</h2>
+<p>Use a drop-in file rather than editing the main config. One detail trips people up: sshd uses the <strong>first</strong> value it sees for a directive, and drop-ins are read in alphabetical order. Cloud images often ship <code>50-cloud-init.conf</code> with <code>PasswordAuthentication yes</code>. If your file is named <code>99-hardening.conf</code>, it loses. Name it <code>00-hardening.conf</code>.</p>
+<pre><code class="language-bash">sudo tee /etc/ssh/sshd_config.d/00-hardening.conf &gt; /dev/null &lt;&lt;'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AllowUsers deploy
+MaxAuthTries 3
+LoginGraceTime 20
+X11Forwarding no
+EOF
+
+sudo sshd -t &amp;&amp; sudo systemctl reload ssh
+sudo sshd -T | grep -Ei 'passwordauthentication|permitrootlogin|allowusers'
+</code></pre>
+<p><code>sshd -T</code> prints the effective configuration, which is the only check that matters. If it says <code>passwordauthentication yes</code>, something is overriding you. Changing the SSH port reduces log noise; it is not security.</p>
+<h2>3. Firewall: default deny</h2>
+<pre><code class="language-bash">sudo apt install -y ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw limit 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status verbose
+</code></pre>
+<p><code>limit</code> rate-limits repeated SSH connection attempts. If your provider has a cloud firewall, use it as a second layer outside the machine.</p>
+<p><strong>The Docker trap:</strong> Docker writes its own iptables rules, which bypass ufw. A container started with <code>-p 8080:80</code> is reachable from the internet even if ufw says otherwise. Bind to loopback instead:</p>
+<pre><code class="language-bash">docker run -d -p 127.0.0.1:8080:80 myapp
+</code></pre>
+<p>In Compose, use <code>"127.0.0.1:8080:80"</code> in the <code>ports</code> list. Never publish databases or admin panels on <code>0.0.0.0</code>.</p>
+<p>At home, forward only 80/443 on the router, and put WireGuard or Tailscale in front of admin access instead of exposing SSH.</p>
+<h2>4. fail2ban</h2>
+<p>With password login disabled, fail2ban cannot save you from brute force; it only trims log noise. It is still worth having for web-facing jails later.</p>
+<pre><code class="language-bash">sudo apt install -y fail2ban
+sudo tee /etc/fail2ban/jail.local &gt; /dev/null &lt;&lt;'EOF'
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+
+[sshd]
+enabled = true
+EOF
+
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status sshd
+</code></pre>
+<p>Add your own fixed IP to <code>ignoreip</code> in <code>[DEFAULT]</code> so you cannot ban yourself.</p>
+<h2>5. Automatic security updates</h2>
+<p>Turn on unattended upgrades for security fixes:</p>
+<pre><code class="language-bash">sudo apt install -y unattended-upgrades needrestart
+sudo dpkg-reconfigure -plow unattended-upgrades
+</code></pre>
+<p>The trade-off is reboots, because kernel updates only apply after one. If the box tolerates a brief outage, schedule it:</p>
+<pre><code class="language-bash">sudo tee /etc/apt/apt.conf.d/52reboot &gt; /dev/null &lt;&lt;'EOF'
+Unattended-Upgrade::Automatic-Reboot &quot;true&quot;;
+Unattended-Upgrade::Automatic-Reboot-Time &quot;04:00&quot;;
+EOF
+
+sudo unattended-upgrade --dry-run --debug | tail
+</code></pre>
+<p>If it cannot, check <code>/var/run/reboot-required</code> regularly and reboot by hand. Containers need their own process: rebuild and pull images, because host <code>apt</code> does not touch what is inside them.</p>
+<h2>6. Put a reverse proxy in front</h2>
+<p>The goal is one public door. Applications listen on <code>127.0.0.1</code>; Caddy or nginx terminates TLS on 80/443 and forwards traffic. That gives you one place for certificates, headers, rate limits and access rules. Caddy keeps it short because it obtains and renews certificates itself:</p>
+<pre><code>app.example.com {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security max-age=31536000
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+    reverse_proxy 127.0.0.1:8080
+}
+</code></pre>
+<p>For admin interfaces, restrict by source address or require VPN access rather than relying on a login page alone. In Caddy that is a matcher such as <code>@blocked not remote_ip 203.0.113.10</code> followed by <code>respond @blocked 403</code>; replace the documentation IP with your own. With nginx, use certbot and confirm the HTTP-to-HTTPS redirect.</p>
+<h2>7. Backups you have actually restored</h2>
+<p>A backup that has never been restored is a hope, not a backup. Aim for encrypted, offsite, versioned, and not deletable from the server it protects. Restic covers the first three well:</p>
+<pre><code class="language-bash">sudo apt install -y restic
+export RESTIC_REPOSITORY=sftp:backup@backuphost:/srv/restic
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+
+restic init
+restic backup /etc /home /srv --exclude-caches
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+restic check --read-data-subset=10%
+
+# the part people skip
+restic restore latest --target /tmp/restore-test
+</code></pre>
+<ul>
+<li>Dump databases (<code>pg_dump</code>, <code>mysqldump --single-transaction</code>) before backing up. Copying live database files can give you a corrupt copy.</li>
+<li>Run it from a systemd timer or cron and alert on failure. Silent failure is how backups usually die.</li>
+<li>If an attacker gets root, they get your backup credentials too. Where possible, use storage that accepts new data but cannot delete old snapshots.</li>
+</ul>
+<p>Store the restic password somewhere other than the server itself. Without it the backups are unreadable.</p>
+<h2>Verify from the outside</h2>
+<p>Config files tell you what you intended; scanning tells you what is true. From a different machine:</p>
+<pre><code class="language-bash">nmap -Pn -p- YOUR_SERVER_IP
+</code></pre>
+<p>You should see 22, 80 and 443 and nothing else. On the server, <code>sudo ss -tlnp</code> shows what is listening and on which address. Anything bound to <code>0.0.0.0</code> or <code>[::]</code> that you cannot explain needs attention. Check IPv6 too: make sure <code>IPV6=yes</code> is set in <code>/etc/default/ufw</code> so your rules cover it.</p>
+<h2>Checklist</h2>
+<ol>
+<li>Update the system; create a non-root sudo user.</li>
+<li>Install an Ed25519 key with a passphrase; disable password and root login via <code>00-hardening.conf</code>; confirm with <code>sshd -T</code>.</li>
+<li>Enable ufw with default deny; allow only 22 (limited), 80 and 443.</li>
+<li>Bind container ports to <code>127.0.0.1</code>.</li>
+<li>Install fail2ban with an <code>sshd</code> jail.</li>
+<li>Enable unattended security upgrades and decide your reboot policy.</li>
+<li>Route all public traffic through a reverse proxy with TLS and restricted admin routes.</li>
+<li>Set up encrypted offsite backups, alert on failure, and restore a test copy.</li>
+<li>Scan from outside and compare with <code>ss -tlnp</code>.</li>
+</ol>
+<p>This is a baseline, not a finished security posture. It does not cover application flaws, secrets management or monitoring, but it removes the cheap ways in. If you would rather hand the setup and upkeep to someone else, I run <a href="https://computator.ae/services/managed-it-services-dubai/">Computator</a>, a Dubai-licensed software and managed-IT firm.</p><h2>FAQ</h2><h3>Is changing the SSH port worth it?</h3><p>It reduces log noise from bots, but it is not a security control. Key-only authentication and disabling root login do the real work.</p><h3>Do I still need fail2ban if password login is disabled?</h3><p>It is optional for SSH at that point, since brute force cannot succeed. It still cuts log noise and is useful for protecting web-facing services.</p><h3>Why does ufw not block my Docker containers?</h3><p>Docker adds its own iptables rules that are evaluated before ufw&#x27;s. Bind published ports to 127.0.0.1 and let the reverse proxy handle public traffic.</p><h3>How often should I test backup restores?</h3><p>Do a full restore test after setting up backups, then repeat it on a regular schedule and after any major change. Run integrity checks like restic check more often.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/owasp-top-10-explained-with-code-examples/">OWASP Top 10 Explained: Vulnerable Code and the Fix for Each</a></li><li><a href="/blog/penetration-testing-home-lab-proxmox-virtualbox/">How to Build a Penetration Testing Home Lab on Proxmox</a></li><li><a href="/blog/start-penetration-testing-career-uae/">Starting a Penetration Testing Career in the UAE: A Roadmap</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>
