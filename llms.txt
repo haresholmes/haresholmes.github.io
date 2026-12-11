@@ -11,6 +11,7 @@
 
 ## Blog
 
+- [Self-Hosting vs Cloud: What a Small Startup Should Run Itself](https://haresholmes.eu.org/blog/self-hosting-vs-cloud-small-startup/): Self-hosting vs cloud for a small startup: where the real costs sit, what to run yourself, what to rent, and a hardening baseline if you host.
 - [Hardening a Self-Hosted Server: A Practical VPS Checklist](https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/): A practical hardening checklist for a fresh VPS or home server: SSH keys, ufw, fail2ban, unattended upgrades, a reverse proxy and tested restic backups.
 - [OWASP Top 10 Explained: Vulnerable Code and the Fix for Each](https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/): A developer's walkthrough of the OWASP Top 10 (2021): the vulnerable code pattern for each risk, the fix, and what I check first when I review an app.
 - [How to Build a Penetration Testing Home Lab on Proxmox](https://haresholmes.eu.org/blog/penetration-testing-home-lab-proxmox-virtualbox/): A step-by-step guide to building an isolated pentest home lab with Proxmox or VirtualBox, Kali, DVWA, Metasploitable and VulnHub, plus budget hardware tips.
