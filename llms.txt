@@ -11,6 +11,7 @@
 
 ## Blog
 
+- [How to Build an AI Agent with Python: Loop, Tools, Guardrails](https://haresholmes.eu.org/blog/build-ai-agent-python-tool-calling-guardrails/): Build a tool-using AI agent in Python: the loop, tool calling, memory and guardrails, with a working example that audits TLS expiry and DMARC records.
 - [Self-Hosting vs Cloud: What a Small Startup Should Run Itself](https://haresholmes.eu.org/blog/self-hosting-vs-cloud-small-startup/): Self-hosting vs cloud for a small startup: where the real costs sit, what to run yourself, what to rent, and a hardening baseline if you host.
 - [Hardening a Self-Hosted Server: A Practical VPS Checklist](https://haresholmes.eu.org/blog/self-hosted-server-hardening-checklist/): A practical hardening checklist for a fresh VPS or home server: SSH keys, ufw, fail2ban, unattended upgrades, a reverse proxy and tested restic backups.
 - [OWASP Top 10 Explained: Vulnerable Code and the Fix for Each](https://haresholmes.eu.org/blog/owasp-top-10-explained-with-code-examples/): A developer's walkthrough of the OWASP Top 10 (2021): the vulnerable code pattern for each risk, the fix, and what I check first when I review an app.
