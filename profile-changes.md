@@ -305,3 +305,18 @@ No Begad bullet is proposed. The role already holds 8 bullets, and this window's
 </details>
 
 _tokens: in 16743, out 3669_
+
+## 2026-12-14
+
+Agents unavailable or undecided; no changes applied. Added KMOTUS (Computator's warehouse and kitchen SaaS) and a car-park ANPR gate system as Computator engagements, plus a Computator role bullet for the Computator ID OIDC/passkey sign-in service and a passkeys skill term. Start dates for the new engagements are left blank because the digest does not prove them. Begad's work (commission tax invoices per seller payout, driver auto-assignment, returns tabs, Android tab bar, Amazon FBA fix) was skipped: the role already holds 8 bullets, over the limit of 6, and these are incremental improvements rather than major new capabilities. The ziad-vault repo is personal notes and was skipped.
+
+
+<details><summary>Negotiation transcript</summary>
+
+**Hermes, opening**
+
+(no reply)
+
+</details>
+
+_tokens: in 14646, out 2719_
