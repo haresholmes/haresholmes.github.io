@@ -320,3 +320,18 @@ Agents unavailable or undecided; no changes applied. Added KMOTUS (Computator's 
 </details>
 
 _tokens: in 14646, out 2719_
+
+## 2026-12-21
+
+Agents unavailable or undecided; no changes applied. Proposed two new Computator engagements and two skill additions. KMOTUS is a warehouse and seller-operations SaaS at kmotus.com; Ziad should confirm whether it sits under Computator or Begad, since it came from Begad Warehouse. The second is a plate-reading parking system for a client, recorded without the client's personal name. The skill additions cover Infobip phone codes and Google Consent Mode v2 from Begad. No Begad role bullet is proposed: the role already exceeds the 6-bullet limit, and this period's work is incremental. That work covered phone OTP, server-side Google Ads app conversions, Seller API Get It Today and payout fixes, and none of it is a major new capability. Skipped COMPUTATORBRANDING, which is minor sign-in and email branding for computator.cv and is unclear for a CV, and ziad-vault, a personal notes sync.
+
+
+<details><summary>Negotiation transcript</summary>
+
+**Hermes, opening**
+
+(no reply)
+
+</details>
+
+_tokens: in 13590, out 3327_
