@@ -11,6 +11,7 @@
 
 ## Blog
 
+- [Dubai Freelance Visa for Software Developers: Options](https://haresholmes.eu.org/blog/dubai-freelance-visa-software-developers/): Freelance permit, free zone company or mainland license? A practical guide for Dubai developers and founders on cost lines, timelines and when to upgrade.
 - [How to Start a Software Company in Dubai: A Founder's Guide](https://haresholmes.eu.org/blog/how-to-start-a-software-company-in-dubai/): Mainland or free zone, what to ask about licensing costs, bank accounts, visas and security basics: a practical Dubai setup guide for founders.
 - [Self-Hosting n8n with Docker: Secure Setup and 3 Automations](https://haresholmes.eu.org/blog/self-hosted-n8n-docker-reverse-proxy-business-automations/): Deploy n8n with Docker Compose, Postgres and Caddy, lock it down properly, then build three automations that save a small company real hours each week.
 - [Attacking and Defending LLM Agents: A Pentester's Guide](https://haresholmes.eu.org/blog/ai-agent-security-prompt-injection-pentester-view/): A pentester's view of LLM agent security: how prompt injection, tool abuse and data exfiltration work, and the concrete controls builders should ship.
