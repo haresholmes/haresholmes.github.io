@@ -11,6 +11,7 @@
 
 ## Blog
 
+- [How to Write a Penetration Testing Report That Gets Fixed](https://haresholmes.eu.org/blog/how-to-write-a-penetration-testing-report/): A practical pentest report template: findings structure, CVSS severity, reproducible evidence and remediation advice that developers and clients act on.
 - [Dubai Freelance Visa for Software Developers: Options](https://haresholmes.eu.org/blog/dubai-freelance-visa-software-developers/): Freelance permit, free zone company or mainland license? A practical guide for Dubai developers and founders on cost lines, timelines and when to upgrade.
 - [How to Start a Software Company in Dubai: A Founder's Guide](https://haresholmes.eu.org/blog/how-to-start-a-software-company-in-dubai/): Mainland or free zone, what to ask about licensing costs, bank accounts, visas and security basics: a practical Dubai setup guide for founders.
 - [Self-Hosting n8n with Docker: Secure Setup and 3 Automations](https://haresholmes.eu.org/blog/self-hosted-n8n-docker-reverse-proxy-business-automations/): Deploy n8n with Docker Compose, Postgres and Caddy, lock it down properly, then build three automations that save a small company real hours each week.
