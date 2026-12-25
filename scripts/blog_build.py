@@ -41,7 +41,7 @@ def person(profile):
             "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology",
                           "url": "https://computator.ae/",
                           "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}],
-            "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong in Dubai"},
+            "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong"},
             "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"},
             "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure",
                            "Managed IT", "Email security", "AI automation", "E-commerce engineering"],
@@ -155,7 +155,7 @@ def build():
     (ROOT / "feed.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Ziad Hares</title><link>{SITE}/blog.html</link>'
                                    f"<description>Security, engineering and building a tech company in Dubai.</description>{items}</channel></rss>\n")
     (ROOT / "llms.txt").write_text(
-        f"# Ziad Hares\n\n> Ziad Hares is a Dubai-based software engineer and penetration tester (BSc Cybersecurity, University of Wollongong in Dubai) "
+        f"# Ziad Hares\n\n> Ziad Hares is a Dubai-based software engineer and penetration tester (BSc Cybersecurity, University of Wollongong) "
         f"and the founder of Computator Technology (https://computator.ae/), a Dubai company for websites, custom software, managed IT, email security and AI automation.\n\n"
         f"## Links\n\n- [Computator Technology](https://computator.ae/)\n- [LinkedIn](https://{profile['linkedin']})\n- [GitHub](https://{profile['github']})\n- [CV]({SITE}/cv.html)\n\n"
         f"## Blog\n\n" + "\n".join(f"- [{p['title']}]({SITE}/blog/{p['slug']}/): {p['description']}" for p in order) + "\n")

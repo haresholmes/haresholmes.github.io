@@ -282,8 +282,8 @@
   const termBody = document.getElementById('termBody');
   const TERM = [
     ['cat roles.txt', '<span class="c-ok">CTO @ Begad</span> · founder @ Computator'],
-    ['cat education.txt', 'BSc Cybersecurity @ UOWD · <span class="c-amber">class of Dec 2026</span>'],
-    ['cat clubs.txt', 'founder · UOWD Tech Club cyber team'],
+    ['cat education.txt', 'BSc Cybersecurity @ University of Wollongong · <span class="c-amber">class of Dec 2026</span>'],
+    ['cat clubs.txt', 'founder · University of Wollongong Tech Club cyber team'],
     ['ls ~/shipped', '5 apps · 10,000+ products · 20+ services'],
     ['git log --oneline | wc -l', '<span class="c-amber">3,528</span> commits · 639 PRs in 107 days'],
     ['ls ~/agents/tools | wc -l', '<span class="c-amber">127</span> AI tools across 12 systems'],

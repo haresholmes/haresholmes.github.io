@@ -2,7 +2,7 @@
   "name": "Ziad Hares",
   "title": "Chief Technology Officer, Begad · Founder, Computator Technology",
   "headline": "CTO at Begad · founder of Computator Technology · cybersecurity &amp; systems engineer",
-  "hero_subtitle": "BSc Cybersecurity (UOWD) · graduating <strong>Dec 2026</strong> · Dubai, UAE. Running production e-commerce, hardened infrastructure and local-first AI for UAE clients. Open to security engineering roles and consulting engagements.",
+  "hero_subtitle": "BSc Cybersecurity (University of Wollongong) · graduating <strong>Dec 2026</strong> · Dubai, UAE. Running production e-commerce, hardened infrastructure and local-first AI for UAE clients. Open to security engineering roles and consulting engagements.",
   "location": "Dubai, UAE",
   "phones": [
     "+971 58 899 7129"
@@ -11,7 +11,7 @@
   "site": "haresholmes.eu.org",
   "linkedin": "linkedin.com/in/ziyadhares",
   "github": "github.com/haresholmes",
-  "summary": "Chief Technology Officer of Begad, a bilingual UAE marketplace (begad.ae), and founder of Computator Technology, a Dubai-licensed software and managed-IT firm. Accountable for Begad's platform, payments, cloud, mobile apps and security: closed revenue leaks in checkout, restored production after a total loss with no backups, and run an ISO/IEC 27001-aligned security programme. Security-first engineer with a penetration-testing background; final-year BSc Cybersecurity at UOWD (Dec 2026) and founder and head of cybersecurity at the UOWD Tech Club.",
+  "summary": "Chief Technology Officer of Begad, a bilingual UAE marketplace (begad.ae), and founder of Computator Technology, a Dubai-licensed software and managed-IT firm. Accountable for Begad's platform, payments, cloud, mobile apps and security: closed revenue leaks in checkout, restored production after a total loss with no backups, and run an ISO/IEC 27001-aligned security programme. Security-first engineer with a penetration-testing background; final-year BSc Cybersecurity at University of Wollongong (Dec 2026) and founder and head of cybersecurity at the University of Wollongong Tech Club.",
   "about": [
     "CTO at <a href=\"https://begad.ae\" target=\"_blank\" rel=\"noopener\">Begad</a>, a bilingual UAE marketplace, and founder of <strong>Computator Technology</strong>, while finishing a BSc in Cybersecurity. Since August 2026 I have run Begad's technology end to end, from payments and mobile apps to its ISO/IEC 27001-aligned security programme.",
     "Through Computator I build systems for clients such as BHF Auctions and Mon Maison. At university I founded and lead the Tech Club's cybersecurity team, and at home I run a Proxmox pentest range and a self-hosted secure communications stack. I care about systems that are secure by construction and documented well enough to rebuild."
@@ -188,7 +188,7 @@
   "leadership": [
     {
       "role": "Founder &amp; Head of Cybersecurity",
-      "org": "UOWD Tech Club · University of Wollongong in Dubai",
+      "org": "Tech Club · University of Wollongong",
       "start": "2024",
       "end": "Present",
       "text": "Founded and lead the club's cybersecurity team: CTF practice sessions, the Cybersecurity Fundamentals 101 workshop, the Prompt Wars web-dev showdown (Oct 2025), event planning and procurement.",
@@ -212,7 +212,7 @@
     {
       "title": "Kontraktus",
       "badge": "Capstone",
-      "cv_subtitle": "UOWD capstone",
+      "cv_subtitle": "University of Wollongong capstone",
       "period": "Apr 2026 – Dec 2026",
       "desc": "Local-first contract analysis with zero network egress: Ollama, hybrid ChromaDB/BM25 retrieval, verbatim clause citations, risk rules and OCR, evaluated on 102 lawyer-labelled CUAD contracts.",
       "cv_desc": "On-device contract analysis with Ollama and hybrid retrieval, evaluated on 102 lawyer-labelled contracts.",
@@ -336,7 +336,7 @@
     },
     {
       "title": "CTF &amp; competitions",
-      "desc": "CTF practice led through the UOWD Tech Club cybersecurity team and self-directed challenges: enumeration, web exploitation, crypto basics and binary exploitation.",
+      "desc": "CTF practice led through the University of Wollongong Tech Club cybersecurity team and self-directed challenges: enumeration, web exploitation, crypto basics and binary exploitation.",
       "tags": [
         "Cybersecurity",
         "CTF"
@@ -352,7 +352,7 @@
   "education": [
     {
       "degree": "Bachelor of Science in Cybersecurity",
-      "school": "University of Wollongong in Dubai",
+      "school": "University of Wollongong",
       "start": "Sep 2023",
       "end": "Dec 2026 (expected)",
       "note": "Coursework: Ethical Hacking, Network Security, System Security, Information Security Management, Database Systems (Oracle PL/SQL), Software Development Methodologies, Capstone Project.",
@@ -474,5 +474,5 @@
     "Payments &amp; e-commerce",
     "Incident response &amp; recovery"
   ],
-  "cv_summary": "Full-time CTO of Begad, a bilingual UAE marketplace, where I am the sole technology lead behind its platform, AI agent workforce, operations systems and security. Founder of Computator Technology, a Dubai software and managed-IT firm. Penetration-testing background; BSc Cybersecurity, UOWD (Dec 2026)."
+  "cv_summary": "Full-time CTO of Begad, a bilingual UAE marketplace, where I am the sole technology lead behind its platform, AI agent workforce, operations systems and security. Founder of Computator Technology, a Dubai software and managed-IT firm. Penetration-testing background; BSc Cybersecurity, University of Wollongong (Dec 2026)."
 }
