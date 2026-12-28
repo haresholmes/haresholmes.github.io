@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How I harden Docker: non-root users, minimal images, secrets handling, Trivy scanning in CI, and the misconfigurations I check first in any review.">
+    <title>Docker Security Best Practices: A Practical Hardening Guide · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/docker-security-best-practices/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Docker Security Best Practices: A Practical Hardening Guide · Ziad Hares">
+    <meta property="og:description" content="How I harden Docker: non-root users, minimal images, secrets handling, Trivy scanning in CI, and the misconfigurations I check first in any review.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/docker-security-best-practices/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Docker Security Best Practices: A Practical Hardening Guide", "description": "How I harden Docker: non-root users, minimal images, secrets handling, Trivy scanning in CI, and the misconfigurations I check first in any review.", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/docker-security-best-practices/", "inLanguage": "en", "keywords": ["docker", "container-security", "trivy", "devsecops", "penetration-testing", "dubai"], "wordCount": 1137, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Docker Security Best Practices: A Practical Hardening Guide", "item": "https://haresholmes.eu.org/blog/docker-security-best-practices/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is running a container as root actually dangerous?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Root inside a container is not root on the host, but it widens what an attacker can do after compromising the app: modify mounted files, abuse capabilities, and attempt kernel or runtime escapes. Use a numeric non-root USER and drop all capabilities you don't need."}}, {"@type": "Question", "name": "Should I pass secrets to containers as environment variables?", "acceptedAnswer": {"@type": "Answer", "text": "Avoid it where you can. Environment variables are visible in docker inspect and to child processes, and they often leak into logs. Mount secrets as files from a secret store and use BuildKit secret mounts for build-time credentials so they never enter an image layer."}}, {"@type": "Question", "name": "How often should I scan Docker images with Trivy?", "acceptedAnswer": {"@type": "Answer", "text": "Scan on every CI build and also on a schedule for images already deployed. New CVEs are published against old packages all the time, so a clean image can become vulnerable without any change to your code."}}, {"@type": "Question", "name": "Is mounting the Docker socket into a container safe?", "acceptedAnswer": {"@type": "Answer", "text": "No. Anything that can talk to /var/run/docker.sock can start privileged containers and mount the host filesystem, which is effectively root on the host. If a tool genuinely needs it, isolate that tool, restrict access with a socket proxy, and treat it as a high-privilege component."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">Docker Security Best Practices: A Practical Hardening Guide</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>28 Dec 2026</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#docker</span><span class="project-tag">#container-security</span><span class="project-tag">#trivy</span><span class="project-tag">#devsecops</span><span class="project-tag">#penetration-testing</span><span class="project-tag">#dubai</span></div></header><div class="prose"><p class="post-summary"><strong>Harden Docker by running as non-root, shipping minimal multi-stage images, dropping capabilities, keeping secrets out of ENV and image layers, and failing CI on Trivy findings. Misconfigurations like a mounted Docker socket or --privileged usually matter more than exotic kernel exploits.</strong></p><p>Container security is mostly about removing privileges you never needed. Run as a non-root user, ship the smallest image that works, drop Linux capabilities, keep secrets out of environment variables and image layers, and make Trivy fail your build. Most real damage comes from a handful of misconfigurations, not clever kernel exploits.</p>
+<h2>Start with the threat model</h2>
+<p>A container is a process wrapped in namespaces and cgroups, not a virtual machine. All containers share the host kernel. If an attacker gets code execution in your app (a deserialization bug, an SSRF turned RCE, a vulnerable dependency), your hardening decides what happens next: can they write to the filesystem, install tools, reach the Docker daemon, or touch the host? Every setting below shrinks that answer.</p>
+<h2>Run as a non-root user</h2>
+<p>By default the process in a container runs as root (UID 0). That is not the same as root on the host, but it is too close. It makes escapes easier and lets an attacker write as root to any bind-mounted path.</p>
+<p>Create a user with a fixed numeric UID and switch to it:</p>
+<pre><code class="language-dockerfile">FROM node:22-slim
+RUN groupadd -g 10001 app &amp;&amp; useradd -u 10001 -g app -m -s /usr/sbin/nologin app
+WORKDIR /app
+COPY --chown=app:app . .
+USER 10001:10001
+CMD [&quot;node&quot;, &quot;server.js&quot;]
+</code></pre>
+<p>Use the numeric UID in <code>USER</code>, because Kubernetes <code>runAsNonRoot</code> can only verify numeric IDs, not names. If the app needs port 80, don't keep root for it: listen on 8080 and map the port.</p>
+<p>For a stronger boundary, consider rootless Docker or <code>userns-remap</code>, so UID 0 in the container maps to an unprivileged UID on the host. The trade-off is extra care around storage drivers, privileged ports and volume ownership.</p>
+<h2>Use minimal images and multi-stage builds</h2>
+<p>Every package in the image is attack surface and a future CVE. A compiler, curl and a shell are exactly what an attacker wants after getting code execution.</p>
+<pre><code class="language-dockerfile"># syntax=docker/dockerfile:1
+FROM golang:1.23 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /out/app ./cmd/app
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/app /app
+USER nonroot:nonroot
+ENTRYPOINT [&quot;/app&quot;]
+</code></pre>
+<p>Trade-offs to know about:</p>
+<ul>
+<li><strong>Distroless and scratch</strong> have no shell, so <code>docker exec -it app sh</code> fails. That is a feature, but plan your debugging (a separate debug image or an ephemeral debug container) before you need it.</li>
+<li><strong>Alpine</strong> is small but uses musl libc, which occasionally breaks native dependencies. <code>-slim</code> Debian images are a reasonable middle ground.</li>
+<li><strong>Pin base images</strong> by tag and ideally by digest (<code>FROM node:22-slim@sha256:...</code>) so a rebuild doesn't silently change what you ship. Then rebuild on a schedule to pick up patches.</li>
+<li><strong>Never rely on <code>:latest</code>.</strong> You can't tell what is running or reproduce it.</li>
+</ul>
+<p>Add a <code>.dockerignore</code> excluding <code>.git</code>, <code>.env</code>, <code>node_modules</code> and local key files. A careless <code>COPY . .</code> is an easy way to bake credentials into a layer.</p>
+<h2>Lock down the runtime</h2>
+<p>The image is half of it. The other half is how you start the container:</p>
+<pre><code class="language-bash">docker run -d --name app \
+  --user 10001:10001 \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --pids-limit 200 --memory 512m \
+  -p 127.0.0.1:8080:8080 \
+  myapp:1.4.2
+</code></pre>
+<p>What each flag buys you:</p>
+<ul>
+<li><code>--read-only</code> with a <code>tmpfs</code> stops an attacker dropping binaries or modifying app files.</li>
+<li><code>--cap-drop ALL</code> removes Linux capabilities. Add back only what the app needs, such as <code>NET_BIND_SERVICE</code>.</li>
+<li><code>no-new-privileges</code> blocks setuid binaries from escalating.</li>
+<li><code>--pids-limit</code> and <code>--memory</code> limit fork bombs and resource exhaustion.</li>
+<li>Binding to <code>127.0.0.1</code> keeps the port off public interfaces unless a reverse proxy fronts it.</li>
+</ul>
+<p>The binding matters because Docker writes its own iptables rules for published ports, so a host firewall like <code>ufw</code> often doesn't block <code>-p 8080:8080</code> the way people expect. Bind explicitly to the interface you intend. Keep the default seccomp and AppArmor profiles enabled; don't disable them to fix a problem you haven't diagnosed.</p>
+<h2>Handle secrets properly</h2>
+<p>Secrets leak in three places:</p>
+<ol>
+<li><strong>Image layers.</strong> <code>ENV API_KEY=...</code>, <code>ARG TOKEN=...</code> or a copied <code>.env</code> file are all recoverable with <code>docker history</code> or by unpacking the image.</li>
+<li><strong>Runtime environment variables.</strong> They show up in <code>docker inspect</code>, crash dumps and child processes. Better than baking them in, but not great.</li>
+<li><strong>Logs and CI output.</strong> Debug logging of config objects is a classic.</li>
+</ol>
+<p>For build-time secrets, use BuildKit secret mounts so the value never lands in a layer:</p>
+<pre><code class="language-bash">docker build --secret id=npmrc,src=$HOME/.npmrc -t myapp:1.4.2 .
+</code></pre>
+<pre><code class="language-dockerfile">RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+</code></pre>
+<p>At runtime, mount secrets as files (Docker or Swarm secrets, Kubernetes Secrets, or a manager such as Vault or a cloud secret store) and have the app read from <code>/run/secrets/...</code>. Rotate anything that ever touched an image you pushed to a registry, because deleting the tag doesn't un-leak it.</p>
+<h2>Scan with Trivy, and make it block</h2>
+<p>Trivy covers vulnerabilities, misconfigurations and secrets:</p>
+<pre><code class="language-bash"># Image vulnerabilities; fail the build on fixable high/critical issues
+trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 myapp:1.4.2
+
+# Dockerfile, Compose and Kubernetes manifest misconfigurations
+trivy config .
+
+# Hardcoded secrets in the source tree
+trivy fs --scanners secret .
+</code></pre>
+<p>Some practical opinions:</p>
+<ul>
+<li><code>--ignore-unfixed</code> keeps the signal useful. You can't patch what has no fix, so track those separately.</li>
+<li>Scan in CI on every build and also on a schedule. An image that was clean last month can have new CVEs today with no code change.</li>
+<li>Triage by reachability, so alert fatigue doesn't train the team to ignore the report.</li>
+<li>Keep a <code>.trivyignore</code> with a reason and review date for each suppression.</li>
+</ul>
+<h2>Misconfigurations I look for first</h2>
+<p>When I review a Docker environment, this is the checklist I work through:</p>
+<ol>
+<li><code>/var/run/docker.sock</code> mounted into a container. Access to the socket is effectively root on the host.</li>
+<li><code>--privileged</code>, or broad capabilities like <code>SYS_ADMIN</code>, added to "make it work".</li>
+<li>The Docker daemon exposed on TCP 2375 without TLS.</li>
+<li>Containers running as root with a writable root filesystem.</li>
+<li><code>--network host</code> where a normal bridge network would do.</li>
+<li>Databases and admin panels published on <code>0.0.0.0</code> (Redis, Postgres, Elasticsearch, Mongo).</li>
+<li>Host paths bind-mounted read-write, especially <code>/</code>, <code>/etc</code> or a home directory.</li>
+<li>Secrets in <code>ENV</code>, <code>ARG</code> or committed Compose files.</li>
+<li>Unpinned <code>:latest</code> base images with no rebuild or scan cadence.</li>
+<li>No resource limits, so one compromised or buggy container can starve the host.</li>
+</ol>
+<p>Most of these are shortcuts taken during development that survived into production. Fixing them is usually cheap. The hard part is making the secure setup the default, so nobody has to remember it.</p>
+<h2>Make it repeatable</h2>
+<p>Put the hardened Dockerfile and Compose or Kubernetes snippets in a shared template, gate merges on <code>trivy config</code> and <code>trivy image</code>, and review runtime flags the way you review code. If you want an outside review of your container setup alongside the rest of your infrastructure, <a href="https://computator.ae/services/cybersecurity-audit-dubai/">Computator Technology</a>, the Dubai firm I founded, offers cybersecurity audits.</p><h2>FAQ</h2><h3>Is running a container as root actually dangerous?</h3><p>Yes. Root inside a container is not root on the host, but it widens what an attacker can do after compromising the app: modify mounted files, abuse capabilities, and attempt kernel or runtime escapes. Use a numeric non-root USER and drop all capabilities you don&#x27;t need.</p><h3>Should I pass secrets to containers as environment variables?</h3><p>Avoid it where you can. Environment variables are visible in docker inspect and to child processes, and they often leak into logs. Mount secrets as files from a secret store and use BuildKit secret mounts for build-time credentials so they never enter an image layer.</p><h3>How often should I scan Docker images with Trivy?</h3><p>Scan on every CI build and also on a schedule for images already deployed. New CVEs are published against old packages all the time, so a clean image can become vulnerable without any change to your code.</p><h3>Is mounting the Docker socket into a container safe?</h3><p>No. Anything that can talk to /var/run/docker.sock can start privileged containers and mount the host filesystem, which is effectively root on the host. If a tool genuinely needs it, isolate that tool, restrict access with a socket proxy, and treat it as a high-privilege component.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/how-to-write-a-penetration-testing-report/">How to Write a Penetration Testing Report That Gets Fixed</a></li><li><a href="/blog/dubai-freelance-visa-software-developers/">Dubai Freelance Visa for Software Developers: Options</a></li><li><a href="/blog/how-to-start-a-software-company-in-dubai/">How to Start a Software Company in Dubai: A Founder&#x27;s Guide</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>

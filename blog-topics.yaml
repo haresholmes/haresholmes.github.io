@@ -28,3 +28,33 @@
   angle: DevSecOps walkthrough adding SAST, dependency scanning, and secret detection to GitHub Actions, plus how attackers abuse pipelines and how to prevent it.
 - keyword: small business cybersecurity checklist UAE
   angle: Non-technical, actionable checklist for Dubai SMEs covering MFA, backups, phishing training, patching, and compliance basics, positioned as an entry point to Computator's security services.
+- keyword: how to use Burp Suite for beginners
+  angle: Hands-on walkthrough of intercepting, repeating and scanning requests against a deliberately vulnerable app like Juice Shop, with the exact workflow a pentester uses on real engagements
+- keyword: how to set up WireGuard VPN on a VPS
+  angle: Step-by-step secure WireGuard setup for remote access to a homelab, including firewall rules, key management and split tunneling
+- keyword: Nmap cheat sheet with examples
+  angle: Practical scan recipes organized by goal (host discovery, service enumeration, firewall evasion, NSE scripts) with output interpretation and legal scanning etiquette
+- keyword: how to prevent SQL injection in Node.js and Python
+  angle: Side-by-side vulnerable and fixed code using parameterized queries and ORMs, plus how to verify the fix with sqlmap
+- keyword: Terraform AWS security best practices
+  angle: Secure-by-default IaC patterns for IAM, S3, security groups and secrets, with tfsec/Checkov scanning in CI
+- keyword: how to find secrets leaked in git repositories
+  angle: Using gitleaks and trufflehog to audit repos and history, rotating exposed credentials, and adding pre-commit and CI guardrails
+- keyword: Cloudflare Tunnel vs reverse proxy self hosting
+  angle: Compare exposing homelab services via Cloudflare Tunnel, Nginx/Caddy or Traefik with real security trade-offs, and when each makes sense
+- keyword: how to monitor a homelab with Grafana and Prometheus
+  angle: Build a lightweight monitoring and alerting stack with Docker Compose, covering node metrics, container health and uptime alerts to Telegram
+- keyword: how to run local LLM with Ollama and Open WebUI
+  angle: Self-host a private LLM stack, covering hardware needs, model choice, securing the web UI, and practical use cases for developers handling sensitive code
+- keyword: MCP server security risks
+  angle: 'Pentester''s view of Model Context Protocol servers: tool poisoning, over-permissioned tools, auth gaps, and a hardening checklist for teams connecting agents to internal systems'
+- keyword: how to automate security scans with GitHub Actions
+  angle: Build a pipeline that runs SAST, dependency scanning, container scanning and DAST baseline checks, with tuning advice to avoid alert fatigue
+- keyword: JWT vulnerabilities and how to fix them
+  angle: Walk through alg=none, weak secrets, key confusion and missing validation with exploit demos and secure implementation patterns
+- keyword: PDPL UAE compliance for software companies
+  angle: Plain-language guide for developers and founders on UAE Federal Decree-Law 45 of 2021, covering data handling, consent, breach duties and practical engineering controls
+- keyword: Hack The Box vs TryHackMe for beginners
+  angle: Honest comparison from a working pentester on learning style, cost, job relevance and a suggested path to certifications like OSCP or PNPT
+- keyword: how to get your first clients for a software company in Dubai
+  angle: 'Founder lessons on landing early B2B clients in the UAE: networking, free zone positioning, pricing, trade licences, and turning security expertise into a differentiator'
