@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A practical guide to securing API endpoints: token auth, fixing BOLA/IDOR, rate limiting, input validation, and testing your own API with Burp Suite.">
+    <title>How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/how-to-secure-api-endpoints/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp · Ziad Hares">
+    <meta property="og:description" content="A practical guide to securing API endpoints: token auth, fixing BOLA/IDOR, rate limiting, input validation, and testing your own API with Burp Suite.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/how-to-secure-api-endpoints/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp", "description": "A practical guide to securing API endpoints: token auth, fixing BOLA/IDOR, rate limiting, input validation, and testing your own API with Burp Suite.", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/how-to-secure-api-endpoints/", "inLanguage": "en", "keywords": ["api security", "burp suite", "idor", "owasp", "penetration testing", "rate limiting"], "wordCount": 1125, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp", "item": "https://haresholmes.eu.org/blog/how-to-secure-api-endpoints/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the most common API security flaw?", "acceptedAnswer": {"@type": "Answer", "text": "Broken object-level authorization (BOLA/IDOR), where an authenticated user reads or changes another user's data by changing an ID in the request. The fix is to scope every data query to the authenticated caller and test with two separate user accounts."}}, {"@type": "Question", "name": "Are UUIDs enough to prevent IDOR?", "acceptedAnswer": {"@type": "Answer", "text": "No. UUIDs make guessing harder, but they leak through logs, links, and emails. You still need an ownership check in the query itself. Treat unguessable IDs as defence in depth, not as authorization."}}, {"@type": "Question", "name": "Should I rate limit by IP or by user?", "acceptedAnswer": {"@type": "Answer", "text": "Both. IP limits catch unauthenticated abuse like credential stuffing, while per-token or per-user limits stop a single account from scraping or enumerating. Apply stricter limits to login, OTP, and password reset endpoints."}}, {"@type": "Question", "name": "Can I test my API with Burp Suite Community Edition?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for manual testing with the proxy and Repeater. Automated scanning is not available and Intruder is throttled, so extensions like Autorize and Turbo Intruder help. Only test systems you own or have written permission to test."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>30 Dec 2026</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#api security</span><span class="project-tag">#burp suite</span><span class="project-tag">#idor</span><span class="project-tag">#owasp</span><span class="project-tag">#penetration testing</span><span class="project-tag">#rate limiting</span></div></header><div class="prose"><p class="post-summary"><strong>Secure an API by authenticating every request with short-lived, strictly verified tokens, then checking object-level authorization in every handler. Add per-identity rate limits, validate input against a schema, and test with two real user accounts in Burp Suite. Broken authorization is the bug to hunt hardest.</strong></p><p>Securing an API comes down to three things: verify who is calling on every request, verify that they may touch the specific object they asked for, and limit how much they can do. Most of the serious bugs I look for are authorization failures such as BOLA/IDOR, not cryptography failures, and you only find them by testing with more than one user account.</p>
+<h2>Start with an inventory</h2>
+<p>You cannot secure endpoints you do not know exist. List every route, method, and version, including forgotten <code>/v1/</code> routes, debug and health endpoints, and anything a mobile app calls that the web app does not. Generate an OpenAPI file from the code if you lack one. It feeds validation, testing, and a diff when someone adds an undocumented route.</p>
+<h2>Authentication: boring and strict</h2>
+<p>Do not invent your own scheme. Use OAuth 2.0 / OpenID Connect with an identity provider, or a maintained session library, and configure it strictly.</p>
+<ul>
+<li>Keep access tokens short-lived and rotate refresh tokens.</li>
+<li>Pin the accepted signing algorithm. Never let the token header choose it.</li>
+<li>Validate <code>iss</code>, <code>aud</code>, and <code>exp</code>, not just the signature.</li>
+<li>Never accept credentials in the query string. URLs end up in logs, proxies, and referrer headers.</li>
+<li>Hash passwords with argon2id (bcrypt if you must), and rate limit login and password reset.</li>
+</ul>
+<p>A strict check with the <code>jose</code> library:</p>
+<pre><code class="language-js">import { jwtVerify, createRemoteJWKSet } from 'jose';
+
+const jwks = createRemoteJWKSet(
+  new URL('https://idp.example.com/.well-known/jwks.json')
+);
+
+export async function authenticate(token) {
+  const { payload } = await jwtVerify(token, jwks, {
+    issuer: 'https://idp.example.com/',
+    audience: 'api://orders',
+    algorithms: ['RS256'],
+  });
+  return payload; // sub, scope, etc.
+}
+</code></pre>
+<p>Deny by default. Put authentication in global middleware and make public routes an explicit allowlist. If each developer must remember to add <code>auth</code> per route, one endpoint will eventually be left open.</p>
+<h2>Authorization: where APIs actually break</h2>
+<p>Authentication tells you who the caller is. Authorization decides what they can do. Check three failure types separately:</p>
+<table>
+<thead>
+<tr>
+<th>Flaw</th>
+<th>What it means</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BOLA / IDOR</td>
+<td>Caller accesses another user's object</td>
+<td><code>GET /invoices/1042</code> returns someone else's invoice</td>
+</tr>
+<tr>
+<td>BFLA</td>
+<td>Caller reaches a function above their role</td>
+<td>A normal user calls <code>DELETE /admin/users/7</code></td>
+</tr>
+<tr>
+<td>Mass assignment</td>
+<td>Caller sets fields they should not</td>
+<td><code>PATCH /me</code> with <code>{"role":"admin"}</code></td>
+</tr>
+</tbody>
+</table>
+<p>BOLA is the most common. The vulnerable pattern trusts the ID in the URL:</p>
+<pre><code class="language-js">// Vulnerable: any authenticated user can read any invoice
+app.get('/api/invoices/:id', auth, async (req, res) =&gt; {
+  const invoice = await db.invoices.findById(req.params.id);
+  res.json(invoice);
+});
+
+// Fixed: the query is scoped to the caller
+app.get('/api/invoices/:id', auth, async (req, res) =&gt; {
+  const invoice = await db.invoices.findOne({
+    id: req.params.id,
+    ownerId: req.user.id,
+  });
+  if (!invoice) return res.sendStatus(404);
+  res.json(invoice);
+});
+</code></pre>
+<ol>
+<li><strong>Scope the query, don't check afterwards.</strong> Fetch-then-compare is easy to forget on one route.</li>
+<li><strong>Return 404, not 403,</strong> for objects the caller does not own, so you do not reveal which IDs exist.</li>
+<li><strong>UUIDs are not a fix.</strong> They slow enumeration but leak through logs, emails, and shared links. Treat them as defence in depth.</li>
+</ol>
+<p>For mass assignment, never bind a request body straight onto a model. Define writable fields per endpoint and keep <code>role</code>, <code>ownerId</code>, and <code>price</code> out of the list. Enforce roles in one central policy layer rather than scattering <code>if (user.isAdmin)</code> through handlers.</p>
+<h2>Rate limiting and resource limits</h2>
+<p>Rate limiting also stops scraping, ID enumeration, and cost-based denial of service. Limit by identity (token or user) as well as IP, because attackers rotate IPs and offices share them. Use tighter limits on login, OTP, password reset, and anything that sends email or SMS.</p>
+<p>A starting point in nginx:</p>
+<pre><code class="language-nginx">limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+limit_req_zone $http_authorization  zone=api:10m   rate=10r/s;
+
+server {
+  client_max_body_size 1m;
+
+  location /api/auth/login {
+    limit_req zone=login burst=3 nodelay;
+    limit_req_status 429;
+    proxy_pass http://app;
+  }
+
+  location /api/ {
+    limit_req zone=api burst=20 nodelay;
+    limit_req_status 429;
+    proxy_pass http://app;
+  }
+}
+</code></pre>
+<p>The numbers are placeholders. Tune them against real traffic. Also cap per-request cost: maximum page size, body size, timeouts, and depth limits if you expose GraphQL. Return <code>429</code> with a <code>Retry-After</code> header so legitimate clients can back off.</p>
+<h2>Input validation</h2>
+<p>Validate at the edge against a schema, and reject what does not match instead of trying to clean it.</p>
+<ul>
+<li>Generate validation from OpenAPI or JSON Schema, or use a library like zod or Joi.</li>
+<li>Reject unknown fields. This also blunts mass assignment.</li>
+<li>Enforce types, lengths, ranges, and enums, and refuse unexpected <code>Content-Type</code> values.</li>
+<li>Use parameterized queries everywhere. Validation does not replace them.</li>
+<li>If an endpoint fetches a caller-supplied URL, treat it as an SSRF risk: allowlist hosts and block internal address ranges.</li>
+<li>Return generic errors. Stack traces and SQL errors help attackers, not users.</li>
+</ul>
+<h2>Testing your own API with Burp Suite</h2>
+<p>Only test systems you own or have written permission to test, and prefer staging with seeded data. This is the routine I use:</p>
+<ol>
+<li><strong>Map the API.</strong> Proxy your client through Burp, or import the OpenAPI file with an OpenAPI parser extension from the BApp Store.</li>
+<li><strong>Create two users of the same role, plus one admin.</strong> Call them A, B, and Admin. BOLA only shows up with two separate owners.</li>
+<li><strong>Test object access.</strong> Capture a request for A's object, send it to Repeater, swap in B's token, and see if data still comes back. The Autorize extension automates this by replaying your browsing with a lower-privileged session.</li>
+<li><strong>Test function access.</strong> Replay admin requests with a normal user's token, and try other methods (<code>PUT</code>, <code>DELETE</code>) on the same path.</li>
+<li><strong>Test mass assignment.</strong> Add <code>role</code>, <code>isAdmin</code>, or <code>ownerId</code> to create and update requests and check whether they stick.</li>
+<li><strong>Test the token.</strong> With the JWT Editor extension, try <code>alg: none</code>, a tampered claim, an expired token, and a token issued for another audience.</li>
+<li><strong>Test limits.</strong> Send repeated login attempts with Intruder (or Turbo Intruder) and confirm you get 429s. Try oversized bodies and huge page sizes.</li>
+<li><strong>Check old versions.</strong> Replay requests against <code>/v1/</code> or <code>/internal/</code> paths and confirm they enforce the same rules.</li>
+</ol>
+<p>Turn each finding into a regression test in CI. A BOLA fix without an automated test tends to reappear in a later refactor.</p>
+<h2>Mistakes I would stop first</h2>
+<ul>
+<li>Checking authorization in the frontend only.</li>
+<li>Authenticating at the gateway but trusting a user ID passed in a header or body downstream.</li>
+<li>Using sequential IDs and returning 403 for other people's objects, which turns enumeration into a lookup tool.</li>
+<li>Logging full request bodies, tokens included.</li>
+<li>Reflecting any <code>Origin</code> in CORS while allowing credentials.</li>
+<li>Leaving old API versions running because "nobody uses them".</li>
+</ul>
+<h2>Where to go from here</h2>
+<p>Treat this as a baseline and re-run it whenever you add an endpoint. If you want an outside review, <a href="https://computator.ae/services/cybersecurity-audit-dubai/">Computator Technology</a>, the Dubai firm I founded, offers cybersecurity audits, but the Burp workflow above is enough to find the worst problems in your own API this week.</p><h2>FAQ</h2><h3>What is the most common API security flaw?</h3><p>Broken object-level authorization (BOLA/IDOR), where an authenticated user reads or changes another user&#x27;s data by changing an ID in the request. The fix is to scope every data query to the authenticated caller and test with two separate user accounts.</p><h3>Are UUIDs enough to prevent IDOR?</h3><p>No. UUIDs make guessing harder, but they leak through logs, links, and emails. You still need an ownership check in the query itself. Treat unguessable IDs as defence in depth, not as authorization.</p><h3>Should I rate limit by IP or by user?</h3><p>Both. IP limits catch unauthenticated abuse like credential stuffing, while per-token or per-user limits stop a single account from scraping or enumerating. Apply stricter limits to login, OTP, and password reset endpoints.</p><h3>Can I test my API with Burp Suite Community Edition?</h3><p>Yes, for manual testing with the proxy and Repeater. Automated scanning is not available and Intruder is throttled, so extensions like Autorize and Turbo Intruder help. Only test systems you own or have written permission to test.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/docker-security-best-practices/">Docker Security Best Practices: A Practical Hardening Guide</a></li><li><a href="/blog/how-to-write-a-penetration-testing-report/">How to Write a Penetration Testing Report That Gets Fixed</a></li><li><a href="/blog/dubai-freelance-visa-software-developers/">Dubai Freelance Visa for Software Developers: Options</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>
