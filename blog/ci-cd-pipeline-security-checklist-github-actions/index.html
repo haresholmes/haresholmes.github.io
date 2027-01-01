@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A practical CI/CD security checklist for GitHub Actions: add CodeQL, dependency review and gitleaks, lock down tokens, and stop common pipeline attacks.">
+    <title>CI/CD Pipeline Security Checklist for GitHub Actions · Ziad Hares</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#070b14">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css">
+
+    <!-- Security headers (meta equivalents; GitHub Pages cannot set response headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()">
+
+    <link rel="canonical" href="https://haresholmes.eu.org/blog/ci-cd-pipeline-security-checklist-github-actions/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="CI/CD Pipeline Security Checklist for GitHub Actions · Ziad Hares">
+    <meta property="og:description" content="A practical CI/CD security checklist for GitHub Actions: add CodeQL, dependency review and gitleaks, lock down tokens, and stop common pipeline attacks.">
+    <meta property="og:url" content="https://haresholmes.eu.org/blog/ci-cd-pipeline-security-checklist-github-actions/">
+    <meta property="og:image" content="https://haresholmes.eu.org/logo.png">
+    <link rel="alternate" type="application/rss+xml" href="https://haresholmes.eu.org/feed.xml" title="Ziad Hares blog">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "CI/CD Pipeline Security Checklist for GitHub Actions", "description": "A practical CI/CD security checklist for GitHub Actions: add CodeQL, dependency review and gitleaks, lock down tokens, and stop common pipeline attacks.", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@id": "https://haresholmes.eu.org/#person"}, "publisher": {"@id": "https://haresholmes.eu.org/#person"}, "mainEntityOfPage": "https://haresholmes.eu.org/blog/ci-cd-pipeline-security-checklist-github-actions/", "inLanguage": "en", "keywords": ["devsecops", "github-actions", "ci-cd", "appsec", "supply-chain-security", "secret-scanning"], "wordCount": 1091, "image": "https://haresholmes.eu.org/logo.png"}, {"@type": "Person", "@id": "https://haresholmes.eu.org/#person", "name": "Ziad Hares", "url": "https://haresholmes.eu.org/", "image": "https://haresholmes.eu.org/logo.png", "jobTitle": "Founder, Computator Technology", "description": "CTO at Begad · founder of Computator Technology · cybersecurity & systems engineer", "worksFor": [{"@type": "Organization", "@id": "https://computator.ae/#organization", "name": "Computator Technology", "url": "https://computator.ae/", "sameAs": ["https://www.linkedin.com/company/computatortechnology/"]}], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wollongong"}, "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "knowsAbout": ["Cybersecurity", "Penetration testing", "Software engineering", "Cloud infrastructure", "Managed IT", "Email security", "AI automation", "E-commerce engineering"], "knowsLanguage": ["ar", "en"], "telephone": "+971588997129", "sameAs": ["https://linkedin.com/in/ziyadhares", "https://github.com/haresholmes", "https://computator.ae/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ziad Hares", "item": "https://haresholmes.eu.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://haresholmes.eu.org/blog.html"}, {"@type": "ListItem", "position": 3, "name": "CI/CD Pipeline Security Checklist for GitHub Actions", "item": "https://haresholmes.eu.org/blog/ci-cd-pipeline-security-checklist-github-actions/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the most common way attackers abuse GitHub Actions?", "acceptedAnswer": {"@type": "Answer", "text": "Script injection and misuse of pull_request_target are among the most exploitable. Untrusted text such as a PR title is expanded straight into a shell step, or a privileged workflow checks out and runs code from a fork. Passing values through env: and avoiding pull_request_target with PR head checkouts removes both."}}, {"@type": "Question", "name": "Should I pin GitHub Actions to a commit SHA instead of a version tag?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for third-party actions. Tags can be moved, so a compromised maintainer account can change what your pipeline runs. A full commit SHA is immutable. Pair it with Dependabot for GitHub Actions so pins are updated instead of going stale."}}, {"@type": "Question", "name": "Do I need both CodeQL and gitleaks?", "acceptedAnswer": {"@type": "Answer", "text": "They cover different problems. CodeQL (SAST) finds vulnerable patterns in your own code, such as injection or unsafe deserialization. Gitleaks finds credentials committed to the repo. Use push protection as the primary secret control and gitleaks as a CI backstop."}}, {"@type": "Question", "name": "How do I stop scanners from blocking every pull request?", "acceptedAnswer": {"@type": "Answer", "text": "Run in report mode first, then block only on new high-severity findings. Keep existing debt on a separate backlog and use a reviewed baseline for known false positives. A pipeline that is too noisy tends to get disabled or bypassed."}}]}]}</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a class="brand" href="/index.html" aria-label="Ziad Hares, back to top">
+            <img src="/logo.png" alt="" width="30" height="30">
+            <span class="brand-prompt"><span class="c-user">ziad</span><span class="c-dim">@</span><span class="c-host">hares</span><span class="c-dim">:~$</span><span class="brand-typed" id="brandTyped" aria-hidden="true"></span><span class="blink" aria-hidden="true">▌</span></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navList">
+            <span></span><span></span><span></span>
+        </button>
+        <nav aria-label="Primary">
+            <ul class="nav-list" id="navList">
+                <li><a href="/index.html#about">About</a></li>
+                <li><a href="/index.html#experience">Experience</a></li>
+                <li><a href="/index.html#skills">Skills</a></li>
+                <li><a href="/index.html#projects">Projects</a></li>
+                <li><a href="/index.html#education">Education</a></li>
+                <li><a href="/blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="/index.html#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="blog-main"><article class="post"><header class="post-head"><a class="post-back" href="/blog.html">← cd ../blog</a><h1 class="post-title">CI/CD Pipeline Security Checklist for GitHub Actions</h1><div class="post-meta"><span>By <a href="/">Ziad Hares</a></span><span>1 Jan 2027</span><span>5 min read</span></div><div class="project-tags"><span class="project-tag">#devsecops</span><span class="project-tag">#github-actions</span><span class="project-tag">#ci-cd</span><span class="project-tag">#appsec</span><span class="project-tag">#supply-chain-security</span><span class="project-tag">#secret-scanning</span></div></header><div class="prose"><p class="post-summary"><strong>Secure a GitHub Actions pipeline in two layers. First harden the workflow itself: least-privilege tokens, SHA-pinned actions, no untrusted input in shell steps, OIDC instead of stored keys. Then add CodeQL for SAST, dependency review for vulnerable packages, and gitleaks for secrets, starting in report mode and blocking only high-severity new findings.</strong></p><p>Securing a CI/CD pipeline takes two jobs: harden the pipeline itself, then run scanners inside it. Most teams do only the second and leave the first open, even though the pipeline holds deploy credentials and can push to production. Below is how I approach GitHub Actions: workflow hardening first, then SAST, dependency review and secret detection.</p>
+<h2>Why the pipeline is the better target</h2>
+<p>A CI runner typically has the source code, a token that can write to the repo, and credentials for a registry or cloud account. When I review a repository, I read the workflow files before the application code, because they show what an attacker gains by running code in CI.</p>
+<h2>How attackers abuse pipelines</h2>
+<p>These are the patterns I check for:</p>
+<ul>
+<li><strong>Script injection.</strong> Attacker-controlled values such as a PR title, branch name or issue body placed in a <code>run:</code> step through <code>${{ }}</code> are expanded before the shell runs, so a crafted title becomes shell commands.</li>
+<li><strong><code>pull_request_target</code> misuse.</strong> This trigger runs with the base repository's secrets and a write-capable token. If the workflow checks out and builds the PR head, a fork can execute code with those privileges.</li>
+<li><strong>Mutable action references.</strong> <code>uses: some/action@v3</code> follows a tag that the maintainer, or whoever compromises the maintainer, can move.</li>
+<li><strong>Over-broad <code>GITHUB_TOKEN</code>.</strong> Default permissions can leave write access on everything, and a compromised step inherits it.</li>
+<li><strong>Long-lived cloud keys in secrets.</strong> Any step, including a malicious dependency's install script, can read and exfiltrate them.</li>
+<li><strong>Poisoned caches and persistent self-hosted runners.</strong> One job leaves something behind and a later privileged job trusts it.</li>
+<li><strong>Dependency attacks.</strong> Typosquatted packages, dependency confusion against internal package names, and install scripts that run during <code>npm ci</code>.</li>
+</ul>
+<h2>Step 1: Harden the workflow before adding scanners</h2>
+<p>Scanners are worth little if a pull request can rewrite the workflow that runs them. Start with these defaults:</p>
+<pre><code class="language-yaml">permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@&lt;full-commit-sha&gt; # v4
+        with:
+          persist-credentials: false
+      - name: Handle untrusted input safely
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo &quot;$PR_TITLE&quot;
+</code></pre>
+<p>The <code>env:</code> indirection passes the value as data instead of pasting it into the script text. Always quote the variable in the shell.</p>
+<p>For cloud access, replace stored keys with OIDC. The job requests a short-lived token, and the cloud provider trusts only a specific repo, branch or environment:</p>
+<pre><code class="language-yaml">  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@&lt;full-commit-sha&gt;
+        with:
+          role-to-assume: arn:aws:iam::&lt;account-id&gt;:role/&lt;deploy-role&gt;
+          aws-region: me-central-1
+</code></pre>
+<p>Scope the trust policy to the exact repo and ref, not your whole organisation. Required reviewers live on the <code>production</code> environment. The principle is the same on Azure and GCP.</p>
+<h2>Step 2: One security workflow with three scanners</h2>
+<p>This runs SAST with CodeQL, dependency review on pull requests, and secret detection with gitleaks. Replace the placeholders with real 40-character commit SHAs and keep the version in a comment.</p>
+<pre><code class="language-yaml">name: security
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@&lt;full-commit-sha&gt; # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@&lt;full-commit-sha&gt; # v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@&lt;full-commit-sha&gt; # v3
+
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@&lt;full-commit-sha&gt; # v4
+      - uses: actions/dependency-review-action@&lt;full-commit-sha&gt; # v4
+        with:
+          fail-on-severity: high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@&lt;full-commit-sha&gt; # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          docker run --rm -v &quot;$PWD:/repo&quot; -w /repo \
+            zricethezav/gitleaks:&lt;pinned-version&gt; \
+            detect --redact --verbose
+</code></pre>
+<p>Adjust <code>languages</code> to your stack. Semgrep is a reasonable alternative to CodeQL if you want custom rules that are quick to write. Dependency review relies on GitHub's dependency graph, so check it is enabled for the repository.</p>
+<h2>Step 3: Tune it so people don't route around it</h2>
+<p>A noisy scanner invites people to disable it. My approach:</p>
+<ul>
+<li><strong>Start in report mode.</strong> Run everything for a couple of weeks without blocking merges, and triage the output.</li>
+<li><strong>Block on new, high-severity findings only.</strong> Don't fail PRs over old debt. Track the backlog separately.</li>
+<li><strong>Enable push protection as well as CI scanning.</strong> GitHub secret scanning push protection blocks a key before it lands in history. A CI scan only tells you after the commit exists, and by then the key must be treated as leaked and rotated.</li>
+<li><strong>Keep a gitleaks baseline</strong> for known false positives, and review changes to it like code.</li>
+<li><strong>Let Dependabot update your actions</strong> so SHA pins don't go stale. Pinning without updating just trades one risk for another.</li>
+</ul>
+<h2>The checklist</h2>
+<ol>
+<li>Set <code>permissions: contents: read</code> at the top of every workflow and widen per job only where needed.</li>
+<li>Pin every third-party action to a full commit SHA, with the version as a comment.</li>
+<li>Never interpolate <code>github.event.*</code> text into <code>run:</code> steps. Pass it through <code>env:</code>.</li>
+<li>Avoid <code>pull_request_target</code>, and never check out PR head code in that context.</li>
+<li>Replace long-lived cloud keys with OIDC scoped to repo, branch or environment.</li>
+<li>Protect <code>main</code> with required reviews and status checks, and add a CODEOWNERS entry for <code>.github/workflows/</code>.</li>
+<li>Put production deploys behind an environment with required reviewers.</li>
+<li>Run SAST (CodeQL or Semgrep) on PRs.</li>
+<li>Run dependency review on PRs and enable Dependabot alerts and updates.</li>
+<li>Enable secret scanning with push protection, and run gitleaks in CI as a backstop.</li>
+<li>Use ephemeral self-hosted runners, and never attach them to public repositories.</li>
+<li>Commit lockfiles, use <code>npm ci</code> (or your ecosystem's equivalent), and disable install scripts where your build doesn't need them.</li>
+</ol>
+<h2>Mistakes to avoid</h2>
+<p><strong>Treating the scanner as the control.</strong> A scanner that a PR author can edit out of the workflow is not a control. The branch protection and CODEOWNERS rules in item 6 are what make the rest enforceable.</p>
+<p><strong>Using repository secrets when environment secrets would do.</strong> Repository secrets are reachable from any workflow. Environment secrets with required reviewers limit that.</p>
+<p><strong>Assuming private repos are safe from injection.</strong> Anyone who can open a PR or an issue can feed input into your workflows, including contractors and compromised accounts.</p>
+<p><strong>Skipping rotation after a leak.</strong> Deleting a committed key or rewriting history doesn't help once it has been pushed. Revoke it, then clean up.</p>
+<p><strong>Ignoring build output.</strong> Logs, artifacts and container images can contain credentials. Mask values, scan images, and keep artifact retention short.</p>
+<h2>Where to go from here</h2>
+<p>Do step 1 first, because it costs nothing and closes the most exploitable gaps. Add the three scanners next, in report mode, and tighten over time. If you want a second pair of eyes on a pipeline, <a href="https://computator.ae/services/cybersecurity-audit-dubai/">Computator</a>, the Dubai firm I founded, offers cybersecurity audits. The checklist above is enough to do a first pass yourself.</p><h2>FAQ</h2><h3>What is the most common way attackers abuse GitHub Actions?</h3><p>Script injection and misuse of pull_request_target are among the most exploitable. Untrusted text such as a PR title is expanded straight into a shell step, or a privileged workflow checks out and runs code from a fork. Passing values through env: and avoiding pull_request_target with PR head checkouts removes both.</p><h3>Should I pin GitHub Actions to a commit SHA instead of a version tag?</h3><p>Yes for third-party actions. Tags can be moved, so a compromised maintainer account can change what your pipeline runs. A full commit SHA is immutable. Pair it with Dependabot for GitHub Actions so pins are updated instead of going stale.</p><h3>Do I need both CodeQL and gitleaks?</h3><p>They cover different problems. CodeQL (SAST) finds vulnerable patterns in your own code, such as injection or unsafe deserialization. Gitleaks finds credentials committed to the repo. Use push protection as the primary secret control and gitleaks as a CI backstop.</p><h3>How do I stop scanners from blocking every pull request?</h3><p>Run in report mode first, then block only on new high-severity findings. Keep existing debt on a separate backlog and use a reviewed baseline for known false positives. A pipeline that is too noisy tends to get disabled or bypassed.</p><p><em>Ziad Hares is a Dubai-based software engineer and penetration tester and the founder of <a href="https://computator.ae/">Computator Technology</a>, which builds websites and software and runs managed IT and security for UAE businesses.</em></p><h2>More posts</h2><ul><li><a href="/blog/how-to-secure-api-endpoints/">How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp</a></li><li><a href="/blog/docker-security-best-practices/">Docker Security Best Practices: A Practical Hardening Guide</a></li><li><a href="/blog/how-to-write-a-penetration-testing-report/">How to Write a Penetration Testing Report That Gets Fixed</a></li></ul></div><a class="btn btn-ghost post-end" href="/blog.html">← back to all posts</a></article></main>
+
+    <footer class="footer">
+        <div class="footer-row">
+            <span>&copy; 2026 Ziad Hares · Dubai, UAE</span>
+            <span class="c-dim">built by hand, pixel by pixel · <a href="/index.html">home</a> · <a href="#main">back to top ↑</a></span>
+        </div>
+    </footer>
+
+    
+    <script src="/home.js" defer></script>
+</body>
+</html>

@@ -11,6 +11,7 @@
 
 ## Blog
 
+- [CI/CD Pipeline Security Checklist for GitHub Actions](https://haresholmes.eu.org/blog/ci-cd-pipeline-security-checklist-github-actions/): A practical CI/CD security checklist for GitHub Actions: add CodeQL, dependency review and gitleaks, lock down tokens, and stop common pipeline attacks.
 - [How to Secure API Endpoints: Auth, BOLA, Rate Limits, Burp](https://haresholmes.eu.org/blog/how-to-secure-api-endpoints/): A practical guide to securing API endpoints: token auth, fixing BOLA/IDOR, rate limiting, input validation, and testing your own API with Burp Suite.
 - [Docker Security Best Practices: A Practical Hardening Guide](https://haresholmes.eu.org/blog/docker-security-best-practices/): How I harden Docker: non-root users, minimal images, secrets handling, Trivy scanning in CI, and the misconfigurations I check first in any review.
 - [How to Write a Penetration Testing Report That Gets Fixed](https://haresholmes.eu.org/blog/how-to-write-a-penetration-testing-report/): A practical pentest report template: findings structure, CVSS severity, reproducible evidence and remediation advice that developers and clients act on.
